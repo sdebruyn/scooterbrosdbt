@@ -27,14 +27,11 @@ unit_tests:
           is_premium: 0
           valid_from: "1900-01-01 00:00:00"
           valid_to: "2015-03-01 00:00:00"
-          is_current: 0
         - customer_id: 1
           is_premium: 1
           valid_from: "2015-03-01 00:00:00"
           valid_to: "9999-12-31 00:00:00"
-          is_current: 1
         - customer_id: 2
           is_premium: 0
           valid_from: "1900-01-01 00:00:00"
           valid_to: "9999-12-31 00:00:00"
-          is_current: 1

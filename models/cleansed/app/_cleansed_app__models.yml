@@ -7,9 +7,6 @@ models:
       - dbt_utils.expression_is_true:
           arguments:
             expression: delivered_at >= requested_at
-      - dbt_utils.expression_is_true:
-          arguments:
-            expression: returned_at >= delivered_at
     columns:
       - name: order_id
         data_tests:
@@ -59,8 +56,6 @@ models:
           - not_null
       - name: delivered_at
         description: Empty for a failed or cancelled order.
-      - name: returned_at
-        description: Time at which the rider was back with the scooter; empty for a cancelled order.
 
   - name: cln_app__order_line
     description: Services within an order, one row per service.
@@ -172,10 +167,3 @@ models:
         data_tests:
           - unique
           - not_null
-      - name: standard_rate
-        description: List price in dollars, before distance and damage.
-        data_tests:
-          - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0

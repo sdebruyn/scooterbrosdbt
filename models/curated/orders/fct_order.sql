@@ -54,15 +54,6 @@ with
         group by rides.order_id
     ),
 
-    first_rides as (
-        select
-            rides.order_id,
-            rides.rider_key,
-            rides.scooter_key
-        from rides
-        qualify row_number() over (partition by rides.order_id order by rides.departed_at, rides.ride_id) = 1
-    ),
-
     repair_costs as (
         select
             vehicle_repairs.order_id,
@@ -117,19 +108,13 @@ with
         select
             orders.order_id,
             {{ date_key('orders.requested_at') }} as requested_date_key,
-            {{ date_key('orders.delivered_at') }} as delivered_date_key,
             coalesce(customers.customer_key, -1) as customer_key,
             coalesce(vehicles.vehicle_key, -1) as vehicle_key,
-            coalesce(first_rides.rider_key, -1) as rider_key,
-            coalesce(first_rides.scooter_key, -1) as scooter_key,
             coalesce(pickup_locations.location_key, -1) as pickup_location_key,
             coalesce(dropoff_locations.location_key, -1) as dropoff_location_key,
             orders.order_status,
             orders.requested_at,
-            orders.delivered_at,
-            orders.returned_at,
             datediff(minute, orders.requested_at, orders.delivered_at) as lead_time_minutes,
-            order_margins.ride_count,
             order_margins.distance_km,
             case when order_margins.ride_count > 0 then cast(floor(order_margins.distance_km / 5) * 5 as int) end as distance_band_km,
             order_margins.is_premium_use,
@@ -141,13 +126,10 @@ with
             order_margins.vehicle_cost,
             order_margins.fuel_cost,
             order_margins.impound_cost,
-            order_margins.contribution_margin,
-            cast(case when order_margins.contribution_margin > 0 then 1 else 0 end as bit) as is_profitable
+            order_margins.contribution_margin
         from orders
         inner join order_margins
             on order_margins.order_id = orders.order_id
-        left join first_rides
-            on first_rides.order_id = orders.order_id
         left join customers
             on customers.customer_id = orders.customer_id
             and customers.valid_from <= orders.requested_at

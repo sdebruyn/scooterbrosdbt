@@ -52,12 +52,10 @@ with
             order_lines.order_line_id,
             order_lines.order_id,
             {{ date_key('orders.requested_at') }} as requested_date_key,
-            {{ date_key('orders.delivered_at') }} as delivered_date_key,
             coalesce(customers.customer_key, -1) as customer_key,
             coalesce(vehicles.vehicle_key, -1) as vehicle_key,
             coalesce(services.service_key, -1) as service_key,
-            coalesce(pickup_locations.location_key, -1) as pickup_location_key,
-            coalesce(dropoff_locations.location_key, -1) as dropoff_location_key,
+            coalesce(locations.location_key, -1) as dropoff_location_key,
             orders.order_status,
             order_lines.is_premium_use,
             line_revenue.charged_amount,
@@ -76,10 +74,8 @@ with
             on vehicles.license_plate = orders.license_plate
         left join services
             on services.service_id = order_lines.service_id
-        left join locations as pickup_locations
-            on pickup_locations.location_id = orders.pickup_location_id
-        left join locations as dropoff_locations
-            on dropoff_locations.location_id = orders.dropoff_location_id
+        left join locations
+            on locations.location_id = orders.dropoff_location_id
     )
 
 select * from final

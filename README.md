@@ -15,7 +15,7 @@ Data model of Scooter Bros, a fictional company whose riders come by scooter to 
 
 | Fact | One row per | Dimensions besides date |
 | --- | --- | --- |
-| `fct_order` | order | customer, vehicle, rider, scooter, location |
+| `fct_order` | order | customer, vehicle, location of pickup and delivery |
 | `fct_order_line` | service within an order | customer, vehicle, service, location |
 | `fct_ride` | ride | rider, scooter, location |
 | `fct_impound_retrieval` | impound invoice | customer, vehicle, location |

@@ -23,8 +23,6 @@ with
         select
             impound_invoices.invoice_number,
             impound_invoices.order_id,
-            {{ date_key('impound_invoices.invoice_date') }} as invoice_date_key,
-            {{ date_key('impound_invoices.impounded_date') }} as impounded_date_key,
             {{ date_key('impound_invoices.released_date') }} as released_date_key,
             coalesce(customers.customer_key, -1) as customer_key,
             coalesce(vehicles.vehicle_key, -1) as vehicle_key,

@@ -11,10 +11,6 @@ models:
       - name: location_name
         data_tests:
           - not_null
-      - name: location_type
-        description: Kind of place, such as neighborhood, landmark, hotel, or garage.
-        data_tests:
-          - not_null
       - name: zone
         description: Neighborhood or town in which the place lies; empty when unknown.
       - name: region

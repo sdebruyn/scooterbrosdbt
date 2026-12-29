@@ -9,11 +9,10 @@ with
             vehicles.license_plate,
             vehicles.manufacturer,
             vehicles.vehicle_model,
-            vehicles.vehicle_class,
-            vehicles.vehicle_value
+            vehicles.vehicle_class
         from vehicles
         union all
-        select -1, null, 'Unknown', 'Unknown', 'Unknown', null
+        select -1, null, 'Unknown', 'Unknown', 'Unknown'
     )
 
 select * from final

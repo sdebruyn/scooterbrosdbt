@@ -28,12 +28,10 @@ with
             work_orders.work_order_id,
             work_orders.order_id,
             {{ date_key('work_orders.received_date') }} as received_date_key,
-            {{ date_key('work_orders.completed_date') }} as completed_date_key,
             coalesce(customers.customer_key, -1) as customer_key,
             coalesce(vehicles.vehicle_key, -1) as vehicle_key,
             coalesce(locations.location_key, -1) as dropoff_location_key,
             coalesce(repair_shops.repair_shop_key, -1) as repair_shop_key,
-            work_orders.invoice_number,
             work_orders.work_description,
             datediff(day, work_orders.received_date, work_orders.completed_date) as repair_days,
             work_orders.invoice_amount

@@ -11,15 +11,14 @@ unit_tests:
         rows: |
           select
               1001 as order_id, 1 as customer_id, 'AAA' as license_plate, 'delivered' as order_status, 10 as pickup_location_id, 20 as dropoff_location_id,
-              cast('2020-01-15 10:00:00' as datetime2(0)) as requested_at, cast('2020-01-15 10:45:00' as datetime2(0)) as delivered_at,
-              cast('2020-01-15 11:00:00' as datetime2(0)) as returned_at
-          union all select 1002, 1, 'AAA', 'delivered', 10, 20, cast('2020-01-16 10:00:00' as datetime2(0)), cast('2020-01-16 10:30:00' as datetime2(0)), null
-          union all select 1003, 1, 'AAA', 'delivered', null, 20, cast('2020-01-17 10:00:00' as datetime2(0)), cast('2020-01-17 10:30:00' as datetime2(0)), null
-          union all select 1004, 1, 'AAA', 'delivered', 10, 20, cast('2020-01-18 10:00:00' as datetime2(0)), cast('2020-01-18 10:30:00' as datetime2(0)), null
-          union all select 1005, 1, 'AAA', 'delivered', null, 20, cast('2020-01-19 10:00:00' as datetime2(0)), cast('2020-01-19 10:30:00' as datetime2(0)), null
-          union all select 1006, 1, 'AAA', 'failed', 10, 20, cast('2020-01-20 10:00:00' as datetime2(0)), null, null
-          union all select 1007, 1, 'AAA', 'cancelled', 10, 20, cast('2020-01-21 10:00:00' as datetime2(0)), null, null
-          union all select 1008, 1, 'ZZZ', 'delivered', null, 20, cast('2020-01-22 10:00:00' as datetime2(0)), cast('2020-01-22 11:00:00' as datetime2(0)), null
+              cast('2020-01-15 10:00:00' as datetime2(0)) as requested_at, cast('2020-01-15 10:45:00' as datetime2(0)) as delivered_at
+          union all select 1002, 1, 'AAA', 'delivered', 10, 20, cast('2020-01-16 10:00:00' as datetime2(0)), cast('2020-01-16 10:30:00' as datetime2(0))
+          union all select 1003, 1, 'AAA', 'delivered', null, 20, cast('2020-01-17 10:00:00' as datetime2(0)), cast('2020-01-17 10:30:00' as datetime2(0))
+          union all select 1004, 1, 'AAA', 'delivered', 10, 20, cast('2020-01-18 10:00:00' as datetime2(0)), cast('2020-01-18 10:30:00' as datetime2(0))
+          union all select 1005, 1, 'AAA', 'delivered', null, 20, cast('2020-01-19 10:00:00' as datetime2(0)), cast('2020-01-19 10:30:00' as datetime2(0))
+          union all select 1006, 1, 'AAA', 'failed', 10, 20, cast('2020-01-20 10:00:00' as datetime2(0)), null
+          union all select 1007, 1, 'AAA', 'cancelled', 10, 20, cast('2020-01-21 10:00:00' as datetime2(0)), null
+          union all select 1008, 1, 'ZZZ', 'delivered', null, 20, cast('2020-01-22 10:00:00' as datetime2(0)), cast('2020-01-22 11:00:00' as datetime2(0))
       - input: ref('fct_order_line')
         format: sql
         rows: |
@@ -40,17 +39,16 @@ unit_tests:
         format: sql
         rows: |
           select
-              1 as ride_id, 1001 as order_id, cast('2020-01-15 10:05:00' as datetime2(0)) as departed_at, cast(5 as bigint) as rider_key, cast(6 as bigint) as scooter_key,
-              cast(12 as decimal(6, 2)) as distance_km, cast(30 as decimal(10, 2)) as rider_fee,
+              1 as ride_id, 1001 as order_id, cast(12 as decimal(6, 2)) as distance_km, cast(30 as decimal(10, 2)) as rider_fee,
               cast(6 as decimal(10, 2)) as scooter_cost, cast(4 as decimal(10, 2)) as fuel_cost
-          union all select 2, 1002, cast('2020-01-16 10:05:00' as datetime2(0)), 5, 6, 12, 30, 6, 4
-          union all select 3, 1003, cast('2020-01-17 10:05:00' as datetime2(0)), 5, 6, 12, 30, 6, 4
-          union all select 4, 1004, cast('2020-01-18 10:05:00' as datetime2(0)), 5, 6, 12, 30, 6, 4
-          union all select 5, 1005, cast('2020-01-19 10:05:00' as datetime2(0)), 5, 6, 12, 30, 6, 4
-          union all select 7, 1006, cast('2020-01-20 12:00:00' as datetime2(0)), 8, 9, 6, 20, 3, 2
-          union all select 6, 1006, cast('2020-01-20 10:05:00' as datetime2(0)), 5, 6, 12, 30, 6, 4
-          union all select 8, 1008, cast('2020-01-22 10:05:00' as datetime2(0)), 5, 6, 12, 30, 6, 4
-          union all select 9, 1008, cast('2020-01-22 10:30:00' as datetime2(0)), 8, 9, 6, 20, 3, 2
+          union all select 2, 1002, 12, 30, 6, 4
+          union all select 3, 1003, 12, 30, 6, 4
+          union all select 4, 1004, 12, 30, 6, 4
+          union all select 5, 1005, 12, 30, 6, 4
+          union all select 7, 1006, 6, 20, 3, 2
+          union all select 6, 1006, 12, 30, 6, 4
+          union all select 8, 1008, 12, 30, 6, 4
+          union all select 9, 1008, 6, 20, 3, 2
       - input: ref('fct_vehicle_repair')
         format: sql
         rows: |
@@ -87,104 +85,80 @@ unit_tests:
         - order_id: 1001
           customer_key: 1
           vehicle_key: 3
-          rider_key: 5
           pickup_location_key: 7
-          ride_count: 1
           distance_km: 12
           distance_band_km: 10
           charged_amount: 100
           accrued_premium_revenue: 0
           fuel_cost: 4
           contribution_margin: 60
-          is_profitable: 1
         - order_id: 1002
           customer_key: 1
           vehicle_key: 3
-          rider_key: 5
           pickup_location_key: 7
-          ride_count: 1
           distance_km: 12
           distance_band_km: 10
           charged_amount: 250
           accrued_premium_revenue: 0
           fuel_cost: 4
           contribution_margin: 130
-          is_profitable: 1
         - order_id: 1003
           customer_key: 1
           vehicle_key: 3
-          rider_key: 5
           pickup_location_key: -1
-          ride_count: 1
           distance_km: 12
           distance_band_km: 10
           charged_amount: 700
           accrued_premium_revenue: 0
           fuel_cost: 4
           contribution_margin: 269
-          is_profitable: 1
         - order_id: 1004
           customer_key: 2
           vehicle_key: 3
-          rider_key: 5
           pickup_location_key: 7
-          ride_count: 1
           distance_km: 12
           distance_band_km: 10
           charged_amount: 0
           accrued_premium_revenue: 95.89
           fuel_cost: 4
           contribution_margin: 55.89
-          is_profitable: 1
         - order_id: 1005
           customer_key: 2
           vehicle_key: 3
-          rider_key: 5
           pickup_location_key: -1
-          ride_count: 1
           distance_km: 12
           distance_band_km: 10
           charged_amount: 0
           accrued_premium_revenue: 95.89
           fuel_cost: 4
           contribution_margin: -335.11
-          is_profitable: 0
         - order_id: 1006
           customer_key: 2
           vehicle_key: 3
-          rider_key: 5
           pickup_location_key: 7
-          ride_count: 2
           distance_km: 18
           distance_band_km: 15
           charged_amount: 0
           accrued_premium_revenue: 0
           fuel_cost: 6
           contribution_margin: -65
-          is_profitable: 0
         - order_id: 1007
           customer_key: 2
           vehicle_key: 3
-          rider_key: -1
           pickup_location_key: 7
-          ride_count: 0
           distance_km: 0
           distance_band_km: null
           charged_amount: 0
           accrued_premium_revenue: 0
           fuel_cost: 0
           contribution_margin: 0
-          is_profitable: 0
         - order_id: 1008
           customer_key: 2
           vehicle_key: -1
-          rider_key: 5
           pickup_location_key: -1
-          ride_count: 2
           distance_km: 18
           distance_band_km: 15
           charged_amount: 250
           accrued_premium_revenue: 0
           fuel_cost: 6
           contribution_margin: -265
-          is_profitable: 0

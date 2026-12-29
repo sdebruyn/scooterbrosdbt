@@ -57,10 +57,8 @@ with
             periods.first_name,
             periods.last_name,
             periods.is_premium,
-            case when periods.is_premium = 1 then periods.premium_start_date end as premium_start_date,
             periods.valid_from,
-            periods.valid_to,
-            cast(case when periods.valid_to = cast('9999-12-31' as datetime2(0)) then 1 else 0 end as bit) as is_current
+            periods.valid_to
         from periods
     )
 

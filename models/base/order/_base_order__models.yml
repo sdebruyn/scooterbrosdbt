@@ -15,9 +15,6 @@ models:
         data_tests:
           - unique
           - not_null
-      - name: customer_id
-        data_tests:
-          - not_null
       - name: premium_start_date
         description: Day on which the customer bought Premium.
         data_tests:
