@@ -10,7 +10,7 @@ with
             locations.location_name,
             locations.location_type,
             coalesce(locations.zone, 'Unknown') as zone,
-            locations.region
+            coalesce(locations.region, 'Unknown') as region
         from locations
         union all
         select -1, null, 'Unknown', 'Unknown', 'Unknown', 'Unknown'
