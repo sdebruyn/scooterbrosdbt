@@ -10,12 +10,12 @@ Start at `fct_order`: one row per order with the revenue, every cost group, the 
 
 | Layer | Schema | Lineage color | Contents |
 | --- | --- | --- | --- |
-| raw | one per source system in `lh_raw` | brown | Source tables, unchanged. Shortcuts with a CSV transform, one table per file. |
-| cleansed | `cleansed` | blue | Source-aligned: one view per source table with explicit types, readable names, and empty strings as null. |
-| base | `base` | purple | Domain-aligned: views that combine sources and hold business rules. |
-| curated | `curated` | dark green | Dimensions (`dim_`) and facts (`fct_`). |
+| raw | one per source system in `lh_raw` | bronze | Source tables, unchanged. Shortcuts with a CSV transform, one table per file. |
+| cleansed | `cleansed` | light silver | Source-aligned: one view per source table with explicit types, readable names, and empty strings as null. |
+| base | `base` | dark silver | Domain-aligned: views that combine sources and hold business rules. |
+| curated | `curated` | gold | Dimensions (`dim_`) and facts (`fct_`). |
 
-Sources are light green in docs that you generate locally, because dbt cannot set their color. Only the published docs show them in brown.
+Sources are light green in docs that you generate locally, because dbt cannot set their color. Only the published docs show them in bronze.
 
 ## Facts
 

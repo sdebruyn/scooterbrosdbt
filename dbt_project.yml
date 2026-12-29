@@ -57,14 +57,14 @@ models:
       +schema: cleansed
       +materialized: view
       +docs:
-        node_color: "#2F7FC1"
+        node_color: "#87919A"
     base:
       +schema: base
       +materialized: view
       +docs:
-        node_color: "#7A4FBF"
+        node_color: "#616B75"
     curated:
       +schema: curated
       +materialized: table
       +docs:
-        node_color: "#1E8E5A"
+        node_color: "#B8860B"
