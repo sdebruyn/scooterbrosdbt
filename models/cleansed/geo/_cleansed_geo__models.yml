@@ -12,6 +12,6 @@ models:
         data_tests:
           - not_null
       - name: zone
-        description: Neighborhood or town in which the place lies; empty when unknown.
+        description: Neighborhood or town in which the place lies.
       - name: region
-        description: Part of Leonida, such as Vice City or Leonida Keys; empty when unknown.
+        description: Part of Leonida, such as Vice City or Leonida Keys.

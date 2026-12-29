@@ -12,8 +12,6 @@ with
             customer_versions.valid_from,
             customer_versions.valid_to
         from customer_versions
-        union all
-        select -1, null, 'Unknown', cast(0 as bit), cast('1900-01-01' as datetime2(0)), cast('9999-12-31' as datetime2(0))
     )
 
 select * from final

@@ -10,8 +10,6 @@ with
             riders.start_date,
             riders.home_zone
         from riders
-        union all
-        select -1, null, null, 'Unknown'
     )
 
 select * from final

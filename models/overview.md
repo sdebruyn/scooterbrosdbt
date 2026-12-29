@@ -21,7 +21,7 @@ Sources are light green in docs that you generate locally, because dbt cannot se
 
 | Fact | One row per | Dimensions besides date |
 | --- | --- | --- |
-| `fct_order` | order | customer, vehicle, rider, scooter, location |
+| `fct_order` | order | customer, vehicle, location |
 | `fct_order_line` | service within an order | customer, vehicle, service, location |
 | `fct_ride` | ride | rider, scooter, location |
 | `fct_impound_retrieval` | impound invoice | customer, vehicle, location |
@@ -42,6 +42,5 @@ Revenue minus rider, scooter, vehicle, and impound cost. Overhead is not include
 
 - Every dimension numbers its rows with an integer key.
 - `dim_customer` keeps the Premium history: `customer_key` per version, `customer_id` per customer.
-- Member `-1` means unknown or empty: the fact refers to nothing, or to something that the dimension does not have.
 - Date keys are `yyyymmdd` integers.
 {% enddocs %}

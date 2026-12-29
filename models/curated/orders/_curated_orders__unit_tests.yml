@@ -10,15 +10,15 @@ unit_tests:
         format: sql
         rows: |
           select
-              1001 as order_id, 1 as customer_id, 'AAA' as license_plate, 'delivered' as order_status, 10 as pickup_location_id, 20 as dropoff_location_id,
+              1001 as order_id, 1 as customer_id, 'AAA' as license_plate, 'delivered' as order_status, 20 as dropoff_location_id,
               cast('2020-01-15 10:00:00' as datetime2(0)) as requested_at, cast('2020-01-15 10:45:00' as datetime2(0)) as delivered_at
-          union all select 1002, 1, 'AAA', 'delivered', 10, 20, cast('2020-01-16 10:00:00' as datetime2(0)), cast('2020-01-16 10:30:00' as datetime2(0))
-          union all select 1003, 1, 'AAA', 'delivered', null, 20, cast('2020-01-17 10:00:00' as datetime2(0)), cast('2020-01-17 10:30:00' as datetime2(0))
-          union all select 1004, 1, 'AAA', 'delivered', 10, 20, cast('2020-01-18 10:00:00' as datetime2(0)), cast('2020-01-18 10:30:00' as datetime2(0))
-          union all select 1005, 1, 'AAA', 'delivered', null, 20, cast('2020-01-19 10:00:00' as datetime2(0)), cast('2020-01-19 10:30:00' as datetime2(0))
-          union all select 1006, 1, 'AAA', 'failed', 10, 20, cast('2020-01-20 10:00:00' as datetime2(0)), null
-          union all select 1007, 1, 'AAA', 'cancelled', 10, 20, cast('2020-01-21 10:00:00' as datetime2(0)), null
-          union all select 1008, 1, 'ZZZ', 'delivered', null, 20, cast('2020-01-22 10:00:00' as datetime2(0)), cast('2020-01-22 11:00:00' as datetime2(0))
+          union all select 1002, 1, 'AAA', 'delivered', 20, cast('2020-01-16 10:00:00' as datetime2(0)), cast('2020-01-16 10:30:00' as datetime2(0))
+          union all select 1003, 1, 'AAA', 'delivered', 20, cast('2020-01-17 10:00:00' as datetime2(0)), cast('2020-01-17 10:30:00' as datetime2(0))
+          union all select 1004, 1, 'AAA', 'delivered', 20, cast('2020-01-18 10:00:00' as datetime2(0)), cast('2020-01-18 10:30:00' as datetime2(0))
+          union all select 1005, 1, 'AAA', 'delivered', 20, cast('2020-01-19 10:00:00' as datetime2(0)), cast('2020-01-19 10:30:00' as datetime2(0))
+          union all select 1006, 1, 'AAA', 'failed', 20, cast('2020-01-20 10:00:00' as datetime2(0)), null
+          union all select 1007, 1, 'AAA', 'cancelled', 20, cast('2020-01-21 10:00:00' as datetime2(0)), null
+          union all select 1008, 1, 'AAA', 'delivered', 20, cast('2020-01-22 10:00:00' as datetime2(0)), cast('2020-01-22 11:00:00' as datetime2(0))
       - input: ref('fct_order_line')
         format: sql
         rows: |
@@ -78,14 +78,12 @@ unit_tests:
       - input: ref('dim_location')
         format: sql
         rows: |
-          select cast(7 as bigint) as location_key, 10 as location_id
-          union all select 8, 20
+          select cast(8 as bigint) as location_key, 20 as location_id
     expect:
       rows:
         - order_id: 1001
           customer_key: 1
           vehicle_key: 3
-          pickup_location_key: 7
           distance_km: 12
           distance_band_km: 10
           charged_amount: 100
@@ -95,7 +93,6 @@ unit_tests:
         - order_id: 1002
           customer_key: 1
           vehicle_key: 3
-          pickup_location_key: 7
           distance_km: 12
           distance_band_km: 10
           charged_amount: 250
@@ -105,7 +102,6 @@ unit_tests:
         - order_id: 1003
           customer_key: 1
           vehicle_key: 3
-          pickup_location_key: -1
           distance_km: 12
           distance_band_km: 10
           charged_amount: 700
@@ -115,7 +111,6 @@ unit_tests:
         - order_id: 1004
           customer_key: 2
           vehicle_key: 3
-          pickup_location_key: 7
           distance_km: 12
           distance_band_km: 10
           charged_amount: 0
@@ -125,7 +120,6 @@ unit_tests:
         - order_id: 1005
           customer_key: 2
           vehicle_key: 3
-          pickup_location_key: -1
           distance_km: 12
           distance_band_km: 10
           charged_amount: 0
@@ -135,7 +129,6 @@ unit_tests:
         - order_id: 1006
           customer_key: 2
           vehicle_key: 3
-          pickup_location_key: 7
           distance_km: 18
           distance_band_km: 15
           charged_amount: 0
@@ -145,7 +138,6 @@ unit_tests:
         - order_id: 1007
           customer_key: 2
           vehicle_key: 3
-          pickup_location_key: 7
           distance_km: 0
           distance_band_km: null
           charged_amount: 0
@@ -154,8 +146,7 @@ unit_tests:
           contribution_margin: 0
         - order_id: 1008
           customer_key: 2
-          vehicle_key: -1
-          pickup_location_key: -1
+          vehicle_key: 3
           distance_km: 18
           distance_band_km: 15
           charged_amount: 250

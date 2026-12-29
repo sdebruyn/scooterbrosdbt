@@ -12,7 +12,7 @@ macros:
         description: The node whose schema is generated. dbt passes it, but this macro doesn't use it.
 
   - name: date_key
-    description: Integer key `yyyymmdd` of a date in `dim_date`, and `-1` for an empty date or a date outside the calendar range.
+    description: Integer key `yyyymmdd` of a date in `dim_date`.
     arguments:
       - name: column
         type: string

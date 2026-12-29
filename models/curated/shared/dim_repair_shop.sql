@@ -18,8 +18,6 @@ with
             repair_shops.repair_shop_name,
             repair_shops.repair_shop_zone
         from repair_shops
-        union all
-        select -1, 'Unknown', 'Unknown'
     )
 
 select * from final

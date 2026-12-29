@@ -15,7 +15,7 @@ Data model of Scooter Bros, a fictional company whose riders come by scooter to 
 
 | Fact | One row per | Dimensions besides date |
 | --- | --- | --- |
-| `fct_order` | order | customer, vehicle, location of pickup and delivery |
+| `fct_order` | order | customer, vehicle, location |
 | `fct_order_line` | service within an order | customer, vehicle, service, location |
 | `fct_ride` | ride | rider, scooter, location |
 | `fct_impound_retrieval` | impound invoice | customer, vehicle, location |
@@ -34,4 +34,3 @@ A cancelled order has no revenue and no costs. A failed order only has costs.
 ## Dimensions
 
 - `dim_customer` has a version before and a version from the purchase of Premium. A fact refers to the version at the time of the order.
-- Key `-1` means unknown or empty: the fact refers to nothing, or to something that the dimension does not have.

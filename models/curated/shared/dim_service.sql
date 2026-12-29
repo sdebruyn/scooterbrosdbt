@@ -9,8 +9,6 @@ with
             services.service_id,
             services.service_name
         from services
-        union all
-        select -1, null, 'Unknown'
     )
 
 select * from final

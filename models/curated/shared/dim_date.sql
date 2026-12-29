@@ -22,8 +22,6 @@ with
             cast(concat(left(datename(month, days.calendar_date), 3), ' ', year(days.calendar_date)) as varchar(8)) as month_label,
             cast(concat(year(days.calendar_date), ' Q', datepart(quarter, days.calendar_date)) as varchar(7)) as quarter_label
         from days
-        union all
-        select -1, null, null, 'Unknown', 'Unknown', 'Unknown'
     )
 
 select * from final
