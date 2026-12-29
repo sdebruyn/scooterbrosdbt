@@ -6,9 +6,10 @@ Data model of Scooter Bros, a fictional company whose riders come by scooter to 
 
 | Layer | Contents |
 | --- | --- |
-| bronze | Source tables in the Lakehouse `lh_bronze`, unchanged. |
-| silver | Cleaned source tables, business rules, and the key of every dimension member (`slv_`). |
-| gold | Dimensions (`dim_`) and facts (`fct_`) for reporting. |
+| raw | Source tables in the Lakehouse `lh_raw`, unchanged, with one schema per source system. |
+| cleansed | Source-aligned: one cleaned view per source table (`cln_`). |
+| base | Domain-aligned: combines sources and holds business rules (`base_`). |
+| curated | Dimensions (`dim_`) and facts (`fct_`) for reporting. |
 
 ## Facts
 
@@ -19,13 +20,12 @@ Data model of Scooter Bros, a fictional company whose riders come by scooter to 
 | `fct_ride` | ride | rider, scooter, location |
 | `fct_impound_retrieval` | impound invoice | customer, vehicle, location |
 | `fct_vehicle_repair` | work order on a customer vehicle | customer, vehicle, location, repair shop |
-| `fct_scooter_maintenance` | work order on a scooter | scooter, repair shop |
 
 Start at `fct_order`. Its contribution margin is the revenue minus the rider, scooter, vehicle, and impound cost, without overhead:
 
 - **Revenue** is the charged amount plus the accrued Premium revenue. An order on a free Premium turn gets the part of the Premium payment that was earned since the previous turn. What is earned after the last turn of a customer is not recognized.
 - **Rider cost** is the fee of every ride.
-- **Scooter cost** is a flat rate per kilometer. It includes maintenance, so the invoices in `fct_scooter_maintenance` are not in the margin.
+- **Scooter cost** is a flat rate per kilometer that covers depreciation and charging.
 - **Vehicle cost** is the repair invoices plus the fuel of the customer vehicle.
 - **Impound cost** is the fine plus the storage fee.
 

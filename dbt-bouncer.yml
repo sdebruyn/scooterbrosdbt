@@ -4,48 +4,55 @@ dbt_artifacts_dir: target
 manifest_checks:
   # Layers
   - name: check_model_directories
-    description: Models live in the layer folders. Bronze has only sources.
+    description: Models live in the layer folders. Raw has only sources.
     include: ^models
     permitted_sub_directories:
-      - gold
-      - silver
+      - base
+      - cleansed
+      - curated
   - name: check_model_has_no_upstream_dependencies
-    description: Every silver model reads a source or another model.
-    include: ^models/silver/
+    description: Every cleansed model reads a source.
+    include: ^models/cleansed/
   - name: check_model_depends_on_multiple_sources
-    description: A silver model reads at most one source.
-  - name: check_model_does_not_directly_join_to_source
-    description: A silver model that reads a source reads nothing else.
+    description: A cleansed model reads one source.
   - name: check_lineage_permitted_upstream_models
-    description: Silver never reads gold.
-    include: ^models/silver/
-    upstream_path_pattern: ^models/silver/
+    description: Cleansed is source-aligned and reads no other models.
+    include: ^models/cleansed/
+    upstream_path_pattern: $^
   - name: check_lineage_permitted_upstream_models
-    description: Gold reads silver and gold.
-    include: ^models/gold/
-    upstream_path_pattern: ^models/(silver|gold)/
+    description: Base reads cleansed and base.
+    include: ^models/base/
+    upstream_path_pattern: ^models/(cleansed|base)/
+  - name: check_lineage_permitted_upstream_models
+    description: Curated reads cleansed, base, and curated.
+    include: ^models/curated/
+    upstream_path_pattern: ^models/(cleansed|base|curated)/
   - name: check_lineage_source_cannot_be_used
-    description: Gold never reads a source.
-    include: ^models/gold/
+    description: Only cleansed reads sources.
+    include: ^models/(base|curated)/
   - name: check_duplicate_sources
-    description: Every bronze table is declared once.
+    description: Every raw table is declared once.
   - name: check_source_used_by_only_one_model
-    description: Every bronze table has one silver model.
+    description: Every raw table has one cleansed model.
 
   # Naming
   - name: check_model_names
-    description: slv_<source>__<entity> or slv_<domain>__<entity>
-    include: ^models/silver/
-    model_name_pattern: ^slv_[a-z_]+__[a-z0-9_]+$
+    description: cln_<source>__<entity>
+    include: ^models/cleansed/
+    model_name_pattern: ^cln_[a-z_]+__[a-z0-9_]+$
+  - name: check_model_names
+    description: base_<domain>__<entity>
+    include: ^models/base/
+    model_name_pattern: ^base_[a-z_]+__[a-z0-9_]+$
   - name: check_model_names
     description: dim_<entity>, fct_<process>, or bridge_<a>_<b>
-    include: ^models/gold/
+    include: ^models/curated/
     model_name_pattern: ^(dim|fct|bridge)_[a-z0-9_]+$
 
   # SQL conventions
   - name: check_model_code_does_not_contain_regexp_pattern
-    description: A model ends with `select * from final`, unless it is only a macro call such as durable_key_map().
-    regexp_pattern: \A(?![\s\S]*\bselect \* from final\s*\Z)(?!(\s*(\{\{[\s\S]*?\}\}|\{#[\s\S]*?#\}))+\s*\Z)
+    description: A model ends with `select * from final`.
+    regexp_pattern: \A(?![\s\S]*\bselect \* from final\s*\Z)
   - name: check_model_code_does_not_contain_regexp_pattern
     description: No subqueries; use CTEs and joins.
     regexp_pattern: (?<!\bas )\(\s*select\b
@@ -75,26 +82,23 @@ manifest_checks:
   # Documentation and tests
   - name: check_model_description_populated
   - name: check_model_column_description_populated
-    description: Every column of a gold model is documented.
-    include: ^models/gold/
+    description: Every column of a curated model is documented.
+    include: ^models/curated/
   - name: check_model_has_unique_test
   - name: check_model_documented_in_same_directory
   - name: check_model_property_file_location
   - name: check_model_columns_have_relationship_tests
     description: Every dimension key of a fact or bridge has a relationships test to its dimension.
-    include: ^models/gold/.+/(fct|bridge)_
+    include: ^models/curated/.+/(fct|bridge)_
     column_name_pattern: _key$
     target_column_pattern: _key$
     target_model_pattern: ^dim_
   - name: check_model_incremental_has_unique_key
-    description: Incremental models merge on a unique key. Key maps only append new keys, so they have none.
-    exclude: ^models/silver/keys/
+    description: Incremental models merge on a unique key.
   - name: check_source_description_populated
   - name: check_source_freshness_populated
   - name: check_macro_description_populated
   - name: check_macro_arguments_description_populated
   - name: check_macro_is_used
-    description: Every macro is used. dbt itself calls the overrides of the adapter.
-    exclude: ^macros/fabric__
   - name: check_macro_name_matches_file_name
   - name: check_macro_property_file_location

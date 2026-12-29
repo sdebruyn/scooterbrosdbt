@@ -13,13 +13,13 @@ concurrency:
 
 jobs:
   # Checks the conventions, and builds the models that the pull request changes and everything downstream of them,
-  # without rows in ci_pr_<number>_<layer> schemas of dwh. Unchanged parents are read from the schemas of the last run
+  # without rows in pr_<number>_<layer> schemas of dwh. Unchanged parents are read from the schemas of the last run
   # in Fabric. Tests with the tag needs_rows can't pass on empty tables, so they only run in Fabric.
   ci:
     name: CI
     runs-on: ubuntu-latest
     env:
-      DBT_CI_SCHEMA: ci_pr_${{ github.event.pull_request.number }}
+      DBT_CI_SCHEMA: pr_${{ github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@v7
 
@@ -57,4 +57,4 @@ jobs:
         if: always() && steps.build.outcome != 'skipped'
         run: >
           uv run --locked dbt run-operation fabric__drop_schemas_by_prefixes --target ci
-          --args "{prefixes: ['ci[_]pr[_]${{ github.event.pull_request.number }}[_]']}"
+          --args "{prefixes: ['pr[_]${{ github.event.pull_request.number }}[_]']}"

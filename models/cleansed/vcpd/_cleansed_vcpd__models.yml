@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: cln_vcpd__impound_invoice
+    description: Impound invoices, one row per retrieved vehicle.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: released_date >= impounded_date
+    columns:
+      - name: invoice_number
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('cln_app__order')
+                field: order_id
+      - name: fine_amount
+        description: Fine in dollars that Scooter Bros paid to release the vehicle.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: storage_fee
+        description: Storage in dollars for the days in the impound.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
