@@ -89,6 +89,10 @@ models:
       - name: rider_id
         data_tests:
           - not_null
+          - relationships:
+              arguments:
+                to: ref('cln_app__rider')
+                field: rider_id
       - name: scooter_id
         data_tests:
           - not_null
@@ -103,6 +107,16 @@ models:
         description: Fuel in dollars that the customer vehicle used during the ride.
         data_tests:
           - not_null
+
+  - name: cln_app__rider
+    description: Self-employed riders, one row per rider.
+    columns:
+      - name: rider_id
+        data_tests:
+          - unique
+          - not_null
+      - name: start_date
+        description: First day on which the rider worked for Scooter Bros.
 
   - name: cln_app__service
     description: Services in the app, one row per service.

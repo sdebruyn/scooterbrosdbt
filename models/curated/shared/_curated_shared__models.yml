@@ -87,6 +87,23 @@ models:
       - name: repair_shop_zone
         description: Neighborhood or town of the shop.
 
+  - name: dim_rider
+    description: Self-employed riders who deliver the vehicles, one row per rider.
+    columns:
+      - name: rider_key
+        description: "{{ doc('dimension_key_column') }}"
+        data_tests:
+          - unique
+          - not_null
+      - name: rider_id
+        description: ID in the app.
+        data_tests:
+          - unique
+      - name: start_date
+        description: First day on which the rider worked for Scooter Bros.
+      - name: home_zone
+        description: Neighborhood or town where the rider usually starts.
+
   - name: dim_service
     description: Services that customers can order, one row per service.
     columns:
