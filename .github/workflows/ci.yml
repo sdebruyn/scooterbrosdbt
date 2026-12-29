@@ -52,6 +52,9 @@ jobs:
           uv run --locked dbt build --target ci --empty --exclude tag:needs_rows
           --select state:modified+ --defer --favor-state --state state
 
+      # The same command as in the notebook that publishes the docs.
+      - run: uv run --locked dbt docs generate --target ci --no-compile --static
+
       # _ is a wildcard in LIKE, so the prefix escapes it.
       - name: Drop the schemas of this pull request
         if: always() && steps.build.outcome != 'skipped'
