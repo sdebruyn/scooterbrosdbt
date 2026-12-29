@@ -2,15 +2,14 @@ version: 2
 
 macros:
   - name: generate_schema_name
-    description: >-
-      Derives the schema from the model folder. The `prod` target uses the layer name as is; other targets put the personal schema in front.
+    description: Schema of a node. The `prod` target uses the layer name as is; other targets put their own schema in front.
     arguments:
       - name: custom_schema_name
         type: string
-        description: The `schema` config of the node, or none. It wins over the folder.
+        description: The `schema` config of the node, set per layer in dbt_project.yml, or none.
       - name: node
         type: "dict[string, any]"
-        description: The node whose schema is generated.
+        description: The node whose schema is generated. dbt passes it, but this macro doesn't use it.
 
   - name: date_key
     description: Integer key `yyyymmdd` of a date in `dim_date`, and `-1` for an empty date or a date outside the calendar range.
