@@ -1,0 +1,4 @@
+order_status,description
+delivered,Vehicle delivered to the customer
+failed,Delivery was not possible
+cancelled,Cancelled by the customer

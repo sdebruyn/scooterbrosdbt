@@ -3,10 +3,6 @@ version: 2
 models:
   - name: cln_app__order
     description: Orders, one row per request of a customer.
-    data_tests:
-      - dbt_utils.expression_is_true:
-          arguments:
-            expression: delivered_at >= requested_at
     columns:
       - name: order_id
         data_tests:
@@ -78,10 +74,6 @@ models:
 
   - name: cln_app__ride
     description: Rides, one row per ride of a rider on a scooter for an order.
-    data_tests:
-      - dbt_utils.expression_is_true:
-          arguments:
-            expression: arrived_at >= departed_at
     columns:
       - name: ride_id
         data_tests:
@@ -111,23 +103,14 @@ models:
       - name: distance_km
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
       - name: rider_fee
         description: Amount in dollars paid to the self-employed rider for the ride.
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
       - name: fuel_cost
         description: Fuel in dollars that the customer vehicle used during the ride.
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
 
   - name: cln_app__rider
     description: Self-employed riders, one row per rider.

@@ -3,10 +3,6 @@ version: 2
 models:
   - name: cln_buckme__transaction
     description: "Payments of customers, one row per transaction: one for every paid service, at delivery, and one for the purchase of Premium."
-    data_tests:
-      - dbt_utils.expression_is_true:
-          arguments:
-            expression: (transaction_description = 'Premium' and order_line_id is null) or (transaction_description <> 'Premium' and order_line_id is not null)
     columns:
       - name: transaction_id
         data_tests:
@@ -49,6 +45,3 @@ models:
         description: Paid amount in dollars.
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0

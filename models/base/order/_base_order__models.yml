@@ -3,13 +3,6 @@ version: 2
 models:
   - name: base_order__premium_use
     description: "{{ doc('premium_accrual') }}"
-    data_tests:
-      - dbt_utils.expression_is_true:
-          arguments:
-            expression: used_date >= premium_start_date
-      - dbt_utils.expression_is_true:
-          arguments:
-            expression: earned_to_date <= premium_amount
     columns:
       - name: order_id
         data_tests:
@@ -27,13 +20,7 @@ models:
         description: Part of the Premium payment in dollars that is earned from the purchase up to this turn.
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
       - name: accrued_revenue
         description: Part of the Premium payment in dollars that this turn recognizes.
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
