@@ -206,6 +206,10 @@ models:
         description: Scooter of the ride.
         data_tests:
           - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_scooter')
+                field: scooter_key
       - name: dropoff_location_key
         description: Place where the vehicle was delivered.
         data_tests:

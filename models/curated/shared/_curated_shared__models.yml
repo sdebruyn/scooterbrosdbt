@@ -104,6 +104,25 @@ models:
       - name: home_zone
         description: Neighborhood or town where the rider usually starts.
 
+  - name: dim_scooter
+    description: Scooters owned by Scooter Bros, one row per scooter.
+    columns:
+      - name: scooter_key
+        description: "{{ doc('dimension_key_column') }}"
+        data_tests:
+          - unique
+          - not_null
+      - name: scooter_id
+        description: ID in the app.
+        data_tests:
+          - unique
+      - name: purchase_date
+        description: Day on which the scooter was bought.
+      - name: purchase_price
+        description: Purchase price in dollars.
+      - name: depot
+        description: Depot where the scooter is parked and charged.
+
   - name: dim_service
     description: Services that customers can order, one row per service.
     columns:

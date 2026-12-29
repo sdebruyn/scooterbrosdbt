@@ -96,6 +96,10 @@ models:
       - name: scooter_id
         data_tests:
           - not_null
+          - relationships:
+              arguments:
+                to: ref('cln_app__scooter')
+                field: scooter_id
       - name: distance_km
         data_tests:
           - not_null
@@ -117,6 +121,16 @@ models:
           - not_null
       - name: start_date
         description: First day on which the rider worked for Scooter Bros.
+
+  - name: cln_app__scooter
+    description: Scooters owned by Scooter Bros, one row per scooter.
+    columns:
+      - name: scooter_id
+        data_tests:
+          - unique
+          - not_null
+      - name: depot
+        description: Depot where the scooter is parked and charged.
 
   - name: cln_app__service
     description: Services in the app, one row per service.

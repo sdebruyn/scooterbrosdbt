@@ -53,8 +53,6 @@ models:
       +docs:
         node_color: "#B8860B"
       orders:
-        fct_ride:
-          +enabled: false  # exercise 2: true when dim_scooter works
         fct_order:
           +enabled: false  # exercise 3: true when fct_impound_retrieval works
 
