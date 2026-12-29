@@ -3,23 +3,23 @@
 scooterbros:
   target: local
   outputs:
-    # Personal schemas: zzz_<user>_<layer>.
+    # Personal schemas: usr_<user>_<layer>.
     local: &local
       type: fabric
       server: "{{ env_var('DBT_FABRIC_SERVER', 'm7awjeefjdxubhzudbjsdcxkqy-7i7di43u3bvuriq2i6wlzg7zpy.datawarehouse.fabric.microsoft.com') }}"
       port: 1433
       database: dwh
-      schema: "{{ ('zzz_' ~ env_var('USER', env_var('USERNAME', 'developer'))) | lower }}"
+      schema: "{{ ('usr_' ~ env_var('USER', env_var('USERNAME', 'developer'))) | lower }}"
       authentication: CLI
       threads: 4
       retries: 3
       login_timeout: 60
-    # Pull requests: ci_pr_<number>_<layer>, dropped at the end of .github/workflows/ci.yml.
+    # Pull requests: pr_<number>_<layer>, dropped at the end of .github/workflows/ci.yml.
     ci:
       <<: *local
-      schema: "{{ env_var('DBT_CI_SCHEMA', 'ci') }}"
+      schema: "{{ env_var('DBT_CI_SCHEMA', 'pr_local') }}"
       threads: 8
-    # Shared schemas without a prefix: silver and gold.
+    # Shared schemas without a prefix: cleansed, base, and curated.
     # The notebook nb_run_dbt sets DBT_FABRIC_AUTHENTICATION to notebookutils.
     prod:
       <<: *local

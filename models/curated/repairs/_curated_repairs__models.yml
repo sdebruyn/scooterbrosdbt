@@ -1,0 +1,87 @@
+version: 2
+
+models:
+  - name: fct_vehicle_repair
+    description: Repairs of customer vehicles, one row per work order.
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments:
+            min_value: 1
+          config:
+            tags:
+              - needs_rows
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('cln_repair_shops__work_order')
+    columns:
+      - name: work_order_id
+        description: Work order number.
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Order number in the app.
+        data_tests:
+          - not_null
+      - name: received_date_key
+        description: Day on which the shop received the vehicle.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: completed_date_key
+        description: Day on which the repair was finished.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: customer_key
+        description: Version of the customer when the order was requested.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: vehicle_key
+        description: Delivered vehicle.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vehicle')
+                field: vehicle_key
+      - name: dropoff_location_key
+        description: Place where the vehicle was delivered.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_key
+      - name: repair_shop_key
+        description: Shop that did the work.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_repair_shop')
+                field: repair_shop_key
+      - name: invoice_number
+        description: Invoice number of the repair shop.
+      - name: work_description
+        description: Work done according to the shop.
+      - name: repair_days
+        description: Days between receipt and completion.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: invoice_amount
+        description: Invoice amount in dollars.
+        data_tests:
+          - not_null

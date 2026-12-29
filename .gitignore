@@ -16,3 +16,6 @@ apps/
 data_generator/
 fabric/
 slides/
+
+# macOS
+.DS_Store

@@ -379,21 +379,19 @@ wheels = [
 ]
 
 [[package]]
-name = "dbt-fabric"
-version = "1.12.0"
+name = "dbt-fabric-samdebruyn"
+version = "1.12.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "azure-core" },
     { name = "azure-identity" },
     { name = "dbt-adapters" },
     { name = "dbt-common" },
-    { name = "dbt-core" },
     { name = "mssql-python" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/85/df/0c23db8c4a42817031fd7e1c1b2fccf8024f83d18a9aecc372c57b09c00b/dbt_fabric-1.12.0.tar.gz", hash = "sha256:69d1a80a1e635c69c2ee13cf92c531bcd388a01fec5759d5b7a1d3aa09982359", size = 216560, upload-time = "2026-10-26T07:09:19.653Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/08/ee/ad71431c8a88e12648a746e224acd42290c57423d51b2461b466fd98c474/dbt_fabric_samdebruyn-1.12.2.tar.gz", hash = "sha256:93b920149e725bf1bb007ab95b504753816fbcb2114b28bb7bcd321ab70ada99", size = 623464, upload-time = "2026-05-20T16:23:24.471Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5a/3c/551d3b5efdeca26a70d42f46b1d11547fe0e7cf70b1353a9a099d3764db8/dbt_fabric-1.12.0-py3-none-any.whl", hash = "sha256:e15cc4983c4a75c59d62b93b01dae67e2c32039102b9f54e7e98e564dba8eee3", size = 150842, upload-time = "2026-10-26T07:09:18.342Z" },
+    { url = "https://files.pythonhosted.org/packages/7a/d8/6d30008804b3670891f9611d12c6e246a16642b3b54782738c575c154cdc/dbt_fabric_samdebruyn-1.12.2-py3-none-any.whl", hash = "sha256:d070b8c0a75e50745c9be51036486680c17f6c7198ab02af1a60394eeb77ebf6", size = 166677, upload-time = "2026-05-20T16:23:23.121Z" },
 ]
 
 [[package]]
@@ -441,7 +439,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "dbt-core" },
-    { name = "dbt-fabric" },
+    { name = "dbt-fabric-samdebruyn" },
 ]
 
 [package.dev-dependencies]
@@ -452,7 +450,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "dbt-core", specifier = ">=1.12.8" },
-    { name = "dbt-fabric", specifier = ">=1.12.0" },
+    { name = "dbt-fabric-samdebruyn", specifier = ">=1.12.2" },
 ]
 
 [package.metadata.requires-dev]

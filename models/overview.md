@@ -10,12 +10,12 @@ Start at `fct_order`: one row per order with the revenue, every cost group, the 
 
 | Layer | Schema | Lineage color | Contents |
 | --- | --- | --- | --- |
-| bronze | `lh_bronze.dbo` | bronze | Shortcuts with a CSV transform, one table per file. |
-| silver | `silver` | silver | Views. One per bronze table with explicit types, readable names, and empty strings as null, and views with business rules on top of those. |
-| silver, durable keys | `silver` | silver | Tables that only append. A rebuild would change every key. |
-| gold | `gold` | gold | Dimensions (`dim_`) and facts (`fct_`). |
+| raw | one per source system in `lh_raw` | brown | Source tables, unchanged. Shortcuts with a CSV transform, one table per file. |
+| cleansed | `cleansed` | blue | Source-aligned: one view per source table with explicit types, readable names, and empty strings as null. |
+| base | `base` | purple | Domain-aligned: views that combine sources and hold business rules. |
+| curated | `curated` | dark green | Dimensions (`dim_`) and facts (`fct_`). |
 
-Sources are green in docs that you generate locally, because dbt cannot set their color. Only the published docs show them in bronze.
+Sources are light green in docs that you generate locally, because dbt cannot set their color. Only the published docs show them in brown.
 
 ## Facts
 
@@ -26,7 +26,6 @@ Sources are green in docs that you generate locally, because dbt cannot set thei
 | `fct_ride` | ride | rider, scooter, location |
 | `fct_impound_retrieval` | impound invoice | customer, vehicle, location |
 | `fct_vehicle_repair` | work order on a customer vehicle | customer, vehicle, location, repair shop |
-| `fct_scooter_maintenance` | work order on a scooter | scooter, repair shop |
 
 ## Contribution margin
 
@@ -35,14 +34,14 @@ Revenue minus rider, scooter, vehicle, and impound cost. Overhead is not include
 - **Revenue** is the charged amount plus the accrued Premium revenue. A free Premium turn gets the part of the Premium payment that was earned since the previous turn.
   What is earned after the last turn of a customer is not recognized, because no order can carry it.
 - **Rider cost** is the fee of every ride.
-- **Scooter cost** is a flat rate per kilometer that covers depreciation, charging, maintenance, and theft.
+- **Scooter cost** is a flat rate per kilometer that covers depreciation and charging.
 - **Vehicle cost** is the repair invoices plus the fuel of the customer vehicle.
 - **Impound cost** is the fine plus the storage fee.
 
 ## Keys
 
-- Every dimension has an integer key from a durable key map (`slv_keys__<entity>`), so keys do not change between runs.
-- `dim_customer` keeps the Premium history: `customer_key` per version, `customer_durable_key` per customer.
+- Every dimension numbers its rows with an integer key.
+- `dim_customer` keeps the Premium history: `customer_key` per version, `customer_id` per customer.
 - Member `-1` means unknown or empty: the fact refers to nothing, or to something that the dimension does not have.
 - Date keys are `yyyymmdd` integers.
 {% enddocs %}

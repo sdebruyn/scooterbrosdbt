@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: cln_repair_shops__work_order
+    description: Work orders of the repair shops, one row per work order on a customer vehicle.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: completed_date >= received_date
+    columns:
+      - name: work_order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: repair_shop_name
+        data_tests:
+          - not_null
+      - name: order_id
+        description: Order during which the vehicle was repaired.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('cln_app__order')
+                field: order_id
+      - name: invoice_amount
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0

@@ -41,7 +41,7 @@ flags:
   validate_macro_args: true
 
 vars:
-  # Flat cost of an own scooter per kilometer in dollars; covers depreciation, charging, maintenance, and theft.
+  # Flat cost of an own scooter per kilometer in dollars; covers depreciation and charging.
   scooter_cost_per_km: 0.50
   # Days over which the one-time Premium payment is recognized as revenue: 5 years of 365 days.
   premium_term_days: 1825
@@ -50,21 +50,18 @@ vars:
   calendar_end_date: "2030-12-31"
 
 # node_color colors each layer in the lineage graph of dbt docs; the legend is in models/overview.md.
-# dbt has no node_color for sources: the notebook that generates the published docs colors those bronze (#CD7F32).
+# dbt has no node_color for sources: the notebook that generates the published docs gives those the color of raw (#A0622D).
 models:
   scooterbros:
-    +on_schema_change: append_new_columns
-    +incremental_strategy: merge
-    silver:
+    cleansed:
       +materialized: view
       +docs:
-        node_color: "#A7B0B8"
-      keys:
-        # Durable key maps only append; --full-refresh never rebuilds them.
-        +materialized: incremental
-        +incremental_strategy: append
-        +full_refresh: false
-    gold:
+        node_color: "#2F7FC1"
+    base:
+      +materialized: view
+      +docs:
+        node_color: "#7A4FBF"
+    curated:
       +materialized: table
       +docs:
-        node_color: "#E6B800"
+        node_color: "#1E8E5A"

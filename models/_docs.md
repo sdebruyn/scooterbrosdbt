@@ -1,9 +1,6 @@
 {% docs dimension_key_column %}
 Integer key of the dimension. `-1` is the unknown member, for a fact whose reference is empty or not in the dimension.
-{% enddocs %}
-
-{% docs durable_key_column %}
-Integer that is assigned once to the natural key and never changes.
+The key can change when the dimension is rebuilt, so build a dimension together with its facts: `dbt build -s <dimension>+`.
 {% enddocs %}
 
 {% docs premium_accrual %}
@@ -20,11 +17,4 @@ Customer history, one row per customer and Premium status.
 
 The day on which a customer bought Premium splits the history in a period without and a period with Premium. The payment supplies that date,
 so a dbt snapshot is not needed and the status is also right for orders from before the first load.
-{% enddocs %}
-
-{% docs scooter_maintenance %}
-Outsourced maintenance and repairs of scooters, one row per work order.
-
-Orders carry this cost through the flat rate per kilometer, so these invoices are not in the margin of an order.
-There is no location: `dim_repair_shop` has the zone of the shop and `dim_scooter` the depot of the scooter.
 {% enddocs %}
