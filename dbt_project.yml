@@ -54,14 +54,17 @@ vars:
 models:
   scooterbros:
     cleansed:
+      +schema: cleansed
       +materialized: view
       +docs:
         node_color: "#2F7FC1"
     base:
+      +schema: base
       +materialized: view
       +docs:
         node_color: "#7A4FBF"
     curated:
+      +schema: curated
       +materialized: table
       +docs:
         node_color: "#1E8E5A"
