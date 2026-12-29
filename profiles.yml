@@ -12,8 +12,8 @@ scooterbros:
       schema: "{{ ('usr_' ~ env_var('USER', env_var('USERNAME', 'developer'))) | lower }}"
       authentication: CLI
       threads: 4
-      retries: 3
-      login_timeout: 60
+      retries: 5
+      login_timeout: 30
     # Pull requests: pr_<number>_<layer>, dropped at the end of .github/workflows/ci.yml.
     ci:
       <<: *local
