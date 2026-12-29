@@ -88,6 +88,8 @@ models:
         description: Month of the year, 1 to 12.
       - name: month_name
         description: English name of the month.
+      - name: month_short
+        description: First three letters of the month name, such as Jan, for the axis of a chart.
       - name: year_month
         description: "Year and month as `yyyy-mm`."
       - name: iso_year

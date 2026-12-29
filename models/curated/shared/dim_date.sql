@@ -21,6 +21,7 @@ with
             datepart(quarter, days.calendar_date) as quarter,
             month(days.calendar_date) as month,
             cast(datename(month, days.calendar_date) as varchar(10)) as month_name,
+            cast(left(datename(month, days.calendar_date), 3) as varchar(10)) as month_short,
             cast(convert(char(7), days.calendar_date, 126) as varchar(7)) as year_month,
             {# An ISO week belongs to one year. Moving the date towards week 26 leaves that year unambiguous. #}
             year(dateadd(day, 26 - datepart(iso_week, days.calendar_date), days.calendar_date)) as iso_year,
@@ -29,7 +30,7 @@ with
             cast(case when datename(weekday, days.calendar_date) in ('Saturday', 'Sunday') then 1 else 0 end as bit) as is_weekend
         from days
         union all
-        select -1, null, null, null, null, 'Unknown', 'Unknown', null, null, 'Unknown', cast(0 as bit)
+        select -1, null, null, null, null, 'Unknown', 'Unknown', 'Unknown', null, null, 'Unknown', cast(0 as bit)
     )
 
 select * from final
