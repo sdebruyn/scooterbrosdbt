@@ -88,10 +88,12 @@ models:
         description: Month of the year, 1 to 12.
       - name: month_name
         description: English name of the month.
-      - name: month_short
-        description: First three letters of the month name, such as Jan, for the axis of a chart.
       - name: year_month
-        description: "Year and month as `yyyy-mm`."
+        description: "Year and month as `yyyy-mm`; sorts `month_label`."
+      - name: month_label
+        description: Month with its year, such as Mar 2022, for the axis of a chart. Sort it by `year_month`.
+      - name: quarter_label
+        description: Quarter with its year, such as 2022 Q1, for the axis of a chart.
       - name: iso_year
         description: "Year that the ISO week belongs to; differs from `year` around New Year."
       - name: iso_week
