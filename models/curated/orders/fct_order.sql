@@ -39,7 +39,7 @@ with
             sum(order_lines.accrued_premium_revenue) as accrued_premium_revenue,
             sum(order_lines.revenue) as revenue
         from order_lines
-        group by order_lines.order_id
+        group by all
     ),
 
     ride_costs as (
@@ -51,7 +51,7 @@ with
             sum(rides.scooter_cost) as scooter_cost,
             sum(rides.fuel_cost) as fuel_cost
         from rides
-        group by rides.order_id
+        group by all
     ),
 
     repair_costs as (
@@ -59,7 +59,7 @@ with
             vehicle_repairs.order_id,
             sum(vehicle_repairs.invoice_amount) as repair_cost
         from vehicle_repairs
-        group by vehicle_repairs.order_id
+        group by all
     ),
 
     impound_costs as (
@@ -67,7 +67,7 @@ with
             impound_retrievals.order_id,
             sum(impound_retrievals.impound_cost) as impound_cost
         from impound_retrievals
-        group by impound_retrievals.order_id
+        group by all
     ),
 
     order_amounts as (

@@ -26,7 +26,7 @@ with
             order_lines.order_id
         from order_lines
         where order_lines.is_premium_use = 1
-        group by order_lines.order_id
+        group by all
     ),
 
     premium_uses as (
