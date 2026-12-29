@@ -16,25 +16,16 @@ sources:
     tables:
       - name: orders
         description: Orders, one row per request of a customer.
-        data_tests: &transform_tests
-          - dbt_utils.expression_is_true:
-              arguments:
-                expression: "__corrupt__ is null"
       - name: order_lines
         description: Services within an order. The amounts are in the transactions of BuckMe.
-        data_tests: *transform_tests
       - name: rides
         description: Rides of riders on a scooter.
-        data_tests: *transform_tests
       - name: riders
         description: Self-employed riders.
-        data_tests: *transform_tests
       - name: scooters
         description: Scooters owned by Scooter Bros.
-        data_tests: *transform_tests
       - name: services
         description: Services that customers can order.
-        data_tests: *transform_tests
 
   - name: buckme
     description: BuckMe, the payment app with which customers pay for services and for Premium.
@@ -44,7 +35,6 @@ sources:
     tables:
       - name: transactions
         description: Payments of customers. A free Premium turn, a failed order, and a cancelled order have none.
-        data_tests: *transform_tests
 
   - name: crm
     description: The CRM of Scooter Bros, which holds the customer records.
@@ -54,7 +44,6 @@ sources:
     tables:
       - name: customers
         description: Customers in their current state.
-        data_tests: *transform_tests
 
   - name: geo
     description: Location data of Leonida.
@@ -64,7 +53,6 @@ sources:
     tables:
       - name: locations
         description: Places where vehicles are picked up and delivered.
-        data_tests: *transform_tests
 
   - name: repair_shops
     description: The repair shops that work on customer vehicles. They send Scooter Bros their work orders with the invoice.
@@ -74,7 +62,6 @@ sources:
     tables:
       - name: repair_work_orders
         description: Work orders of all shops with the invoice.
-        data_tests: *transform_tests
 
   - name: registry
     description: The vehicle registry, which knows every license plate.
@@ -84,14 +71,3 @@ sources:
     tables:
       - name: vehicles
         description: Registered vehicles.
-        data_tests: *transform_tests
-
-  - name: vcpd
-    description: The Vice City Police Department (VCPD), which impounds vehicles and invoices their release.
-    database: lh_raw
-    schema: vcpd
-    config: *raw_config
-    tables:
-      - name: impound_invoices
-        description: Invoices for vehicles that Scooter Bros retrieved from the impound.
-        data_tests: *transform_tests

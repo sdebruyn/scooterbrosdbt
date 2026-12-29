@@ -14,23 +14,7 @@ test-paths:
 
 clean-targets:
   - target
-  - dbt_packages
   - logs
-
-# dbt-fabric ships Fabric versions of these packages' macros in the dbt namespace.
-dispatch:
-  - macro_namespace: dbt_utils
-    search_order:
-      - dbt
-      - dbt_utils
-  - macro_namespace: dbt_expectations
-    search_order:
-      - dbt
-      - dbt_expectations
-  - macro_namespace: dbt_date
-    search_order:
-      - dbt
-      - dbt_date
 
 flags:
   # Selecting a model runs only the tests whose models are selected too, or exist because a selected model reads them.
@@ -68,3 +52,11 @@ models:
       +materialized: table
       +docs:
         node_color: "#B8860B"
+      orders:
+        fct_order:
+          +enabled: false  # exercise 3: true when fct_impound_retrieval works
+
+data_tests:
+  scooterbros:
+    assert_design_example_margins:
+      +enabled: false  # exercise 3: true when fct_impound_retrieval works
