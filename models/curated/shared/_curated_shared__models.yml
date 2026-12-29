@@ -124,6 +124,8 @@ models:
           - unique
       - name: purchase_date
         description: Day on which the scooter was bought.
+      - name: purchase_year
+        description: Year in which the scooter was bought.
       - name: purchase_price
         description: Purchase price in dollars.
       - name: depot
