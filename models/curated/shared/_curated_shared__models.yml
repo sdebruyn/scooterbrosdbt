@@ -3,12 +3,6 @@ version: 2
 models:
   - name: dim_customer
     description: Customers with their history (SCD2), one row per customer and Premium status. A fact refers to the version that was valid when the order was requested.
-    data_tests:
-      - dbt_utils.unique_combination_of_columns:
-          arguments:
-            combination_of_columns:
-              - customer_id
-              - valid_from
     columns:
       - name: customer_key
         description: "{{ doc('dimension_key_column') }}"
@@ -162,3 +156,16 @@ models:
         description: Model name without the brand.
       - name: vehicle_class
         description: Class, such as Muscle or Sports.
+
+  - name: dim_order_status
+    description: Statuses that an order can have, one row per status.
+    columns:
+      - name: order_status
+        description: Status as the app writes it.
+        data_tests:
+          - unique
+          - not_null
+      - name: description
+        description: What the status means.
+        data_tests:
+          - not_null

@@ -1,0 +1,14 @@
+version: 2
+
+seeds:
+  - name: order_statuses
+    description: Order statuses of the app with a readable description, one row per status.
+    config:
+      column_types:
+        order_status: varchar(20)
+        description: varchar(100)
+    columns:
+      - name: order_status
+        description: Status as the app writes it.
+      - name: description
+        description: What the status means.

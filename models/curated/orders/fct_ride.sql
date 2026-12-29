@@ -30,6 +30,7 @@ with
             datediff(minute, rides.departed_at, rides.arrived_at) as duration_minutes,
             rides.distance_km,
             rides.rider_fee,
+            {{ per_km('rides.rider_fee', 'rides.distance_km') }} as rider_fee_per_km,
             cast(round(rides.distance_km * {{ var('scooter_cost_per_km') }}, 2) as decimal(10, 2)) as scooter_cost,
             rides.fuel_cost
         from rides
