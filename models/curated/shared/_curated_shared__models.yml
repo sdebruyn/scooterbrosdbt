@@ -156,3 +156,16 @@ models:
         description: Model name without the brand.
       - name: vehicle_class
         description: Class, such as Muscle or Sports.
+
+  - name: dim_order_status
+    description: Statuses that an order can have, one row per status.
+    columns:
+      - name: order_status
+        description: Status as the app writes it.
+        data_tests:
+          - unique
+          - not_null
+      - name: description
+        description: What the status means.
+        data_tests:
+          - not_null

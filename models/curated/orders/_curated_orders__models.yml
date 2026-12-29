@@ -228,6 +228,8 @@ models:
         description: Amount in dollars paid to the rider.
         data_tests:
           - not_null
+      - name: rider_fee_per_km
+        description: Rider fee divided by the distance, in dollars per kilometer.
       - name: scooter_cost
         description: "Distance times the flat rate `scooter_cost_per_km`, in dollars."
         data_tests:

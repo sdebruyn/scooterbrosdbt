@@ -17,3 +17,16 @@ macros:
       - name: column
         type: string
         description: SQL expression with a date or timestamp.
+
+  - name: per_km
+    description: Amount per kilometer. Null for a distance of 0 kilometers, so the query does not divide by zero.
+    arguments:
+      - name: amount
+        type: string
+        description: SQL expression with an amount in dollars.
+      - name: distance_km
+        type: string
+        description: SQL expression with a distance in kilometers.
+      - name: scale
+        type: integer
+        description: Number of decimals of the result.
