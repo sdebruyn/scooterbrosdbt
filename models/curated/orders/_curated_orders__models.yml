@@ -238,3 +238,65 @@ models:
         description: Fuel in dollars that the customer vehicle used during the ride.
         data_tests:
           - not_null
+
+  - name: fct_impound_retrieval
+    description: Vehicles retrieved from the impound, one row per invoice.
+    columns:
+      - name: invoice_number
+        description: Invoice number of the VCPD.
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Order number in the app.
+        data_tests:
+          - not_null
+      - name: released_date_key
+        description: Day on which the vehicle was released.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: customer_key
+        description: Version of the customer when the order was requested.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: vehicle_key
+        description: Delivered vehicle.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vehicle')
+                field: vehicle_key
+      - name: dropoff_location_key
+        description: Place where the vehicle was delivered.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_key
+      - name: days_impounded
+        description: Days between impoundment and release.
+      - name: fine_amount
+        description: Fine in dollars.
+        data_tests:
+          - not_null
+          - not_negative
+      - name: storage_fee
+        description: Storage in dollars.
+        data_tests:
+          - not_null
+          - not_negative
+      - name: impound_cost
+        description: Fine plus storage in dollars.
+        data_tests:
+          - not_null
+          - not_negative
