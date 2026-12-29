@@ -1,6 +1,6 @@
 with
     rides as (
-        select * from lh_raw.app.rides
+        select * from {{ source('app', 'rides') }}
     ),
 
     final as (
