@@ -127,7 +127,9 @@ models:
         data_tests:
           - not_null
       - name: region
-        description: Part of Leonida, such as Vice City or Leonida Keys; empty when unknown.
+        description: "Part of Leonida, such as Vice City or Leonida Keys; `Unknown` when the source has none."
+        data_tests:
+          - not_null
 
   - name: dim_repair_shop
     description: Repair shops that work for Scooter Bros, one row per shop, with the details of its latest work order.
