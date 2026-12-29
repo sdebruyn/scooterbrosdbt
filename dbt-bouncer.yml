@@ -49,28 +49,28 @@ manifest_checks:
     include: ^models/curated/
     model_name_pattern: ^(dim|fct|bridge)_[a-z0-9_]+$
 
-  # SQL conventions
+  # SQL conventions. The patterns are matched from the start of the file, so they begin with .*
   - name: check_model_code_does_not_contain_regexp_pattern
     description: A model ends with `select * from final`.
     regexp_pattern: \A(?![\s\S]*\bselect \* from final\s*\Z)
   - name: check_model_code_does_not_contain_regexp_pattern
     description: No subqueries; use CTEs and joins.
-    regexp_pattern: (?<!\bas )\(\s*select\b
+    regexp_pattern: .*(?<!\bas )\(\s*select\b
   - name: check_model_code_does_not_contain_regexp_pattern
     description: Use `union all` instead of `union`.
-    regexp_pattern: \bunion\b(?!\s+all\b)
+    regexp_pattern: .*\bunion\b(?!\s+all\b)
   - name: check_model_code_does_not_contain_regexp_pattern
     description: Write the join type (inner, left, right, full outer, cross).
-    regexp_pattern: (?<!\binner )(?<!\bleft )(?<!\bright )(?<!\bouter )(?<!\bcross )\bjoin\b
+    regexp_pattern: .*(?<!\binner )(?<!\bleft )(?<!\bright )(?<!\bouter )(?<!\bcross )\bjoin\b
   - name: check_model_code_does_not_contain_regexp_pattern
     description: Use Jinja comments; SQL comments end up in the query history.
-    regexp_pattern: (?m)(^|\s)--(\s|$)
+    regexp_pattern: (?m).*(^|\s)--(\s|$)
   - name: check_model_code_does_not_contain_regexp_pattern
     description: Commas go at the end of a line.
-    regexp_pattern: (?m)^\s*,
+    regexp_pattern: (?m).*^\s*,
   - name: check_model_code_does_not_contain_regexp_pattern
     description: A line has at most 180 characters.
-    regexp_pattern: "[^\\n]{181,}"
+    regexp_pattern: ".*[^\\n]{181,}"
   - name: check_model_hard_coded_references
   - name: check_model_has_semi_colon
   - name: check_model_max_upstream_dependencies
