@@ -251,10 +251,10 @@ models:
         data_tests:
           - unique
       - name: manufacturer
-        description: In-game brand; empty when unknown.
+        description: Brand; empty when unknown.
       - name: vehicle_model
         description: Model name without the brand.
       - name: vehicle_class
-        description: In-game class, such as Muscle or Sports.
+        description: Class, such as Muscle or Sports.
       - name: vehicle_value
-        description: In-game registration cost in dollars, used as a proxy for the value because the game has no purchase prices; empty when unknown.
+        description: Registration cost in dollars, used as a proxy for the value because the register has no purchase prices; empty when unknown.

@@ -13,9 +13,9 @@ models:
         data_tests:
           - not_null
       - name: vehicle_class
-        description: In-game class, such as Muscle or Sports.
+        description: Class, such as Muscle or Sports.
       - name: vehicle_value
-        description: In-game registration cost in dollars, used as a proxy for the value because the game has no purchase prices; empty when unknown.
+        description: Registration cost in dollars, used as a proxy for the value because the register has no purchase prices; empty when unknown.
         data_tests:
           - dbt_utils.accepted_range:
               arguments:
