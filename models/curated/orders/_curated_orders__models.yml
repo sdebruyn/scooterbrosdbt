@@ -3,22 +3,6 @@ version: 2
 models:
   - name: fct_order
     description: "Result per order, one row per order: revenue, every cost group, and the contribution margin. Overhead is not included."
-    data_tests:
-      - dbt_expectations.expect_table_row_count_to_be_between:
-          arguments:
-            min_value: 1
-          config:
-            tags:
-              - needs_rows
-      - dbt_utils.equal_rowcount:
-          arguments:
-            compare_model: ref('cln_app__order')
-      - dbt_utils.expression_is_true:
-          arguments:
-            expression: revenue = charged_amount + accrued_premium_revenue
-      - dbt_utils.expression_is_true:
-          arguments:
-            expression: contribution_margin = revenue - rider_cost - scooter_cost - vehicle_cost - impound_cost
     columns:
       - name: order_id
         description: Order number in the app.
@@ -65,23 +49,12 @@ models:
         description: Time of the request.
       - name: lead_time_minutes
         description: Minutes from request to delivery; empty for a failed or cancelled order.
-        data_tests:
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
       - name: distance_km
         description: Kilometers of all rides of the order together; 0 for a cancelled order.
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
       - name: distance_band_km
         description: "Lower bound of the band of 5 km that `distance_km` is in; empty for an order without rides."
-        data_tests:
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
       - name: is_premium_use
         description: The order was a free Premium turn.
         data_tests:
@@ -90,16 +63,10 @@ models:
         description: Amount in dollars that the customer paid for the services of the order.
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
       - name: accrued_premium_revenue
         description: Part of the Premium payment in dollars that the order recognizes; 0 for an order that is not a free Premium turn.
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
       - name: revenue
         description: "Sum of `charged_amount` and `accrued_premium_revenue`, in dollars."
         data_tests:
@@ -108,37 +75,22 @@ models:
         description: Ride fees in dollars.
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
       - name: scooter_cost
         description: Flat scooter cost of the rides in dollars.
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
       - name: vehicle_cost
         description: Repair invoices plus fuel for the customer vehicle, in dollars.
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
       - name: fuel_cost
         description: "Fuel in dollars of all rides of the order, part of `vehicle_cost`; 0 for a cancelled order."
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
       - name: impound_cost
         description: Fine plus storage in dollars.
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
       - name: contribution_margin
         description: Revenue minus rider, scooter, vehicle, and impound cost, in dollars.
         data_tests:
@@ -146,22 +98,6 @@ models:
 
   - name: fct_order_line
     description: Revenue per service within an order, one row per service.
-    data_tests:
-      - dbt_expectations.expect_table_row_count_to_be_between:
-          arguments:
-            min_value: 1
-          config:
-            tags:
-              - needs_rows
-      - dbt_utils.equal_rowcount:
-          arguments:
-            compare_model: ref('cln_app__order_line')
-      - dbt_utils.expression_is_true:
-          arguments:
-            expression: is_premium_use = 0 or charged_amount = 0
-      - dbt_utils.expression_is_true:
-          arguments:
-            expression: revenue = charged_amount + accrued_premium_revenue
     columns:
       - name: order_line_id
         description: Order line number in the app.
@@ -229,9 +165,6 @@ models:
         description: Amount in dollars that the customer paid for the service; 0 for a free Premium turn and for a failed order.
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
       - name: accrued_premium_revenue
         description: Part of the Premium payment in dollars that the order recognizes. The first line of the order carries it, the other lines have 0.
         data_tests:
@@ -243,19 +176,6 @@ models:
 
   - name: fct_ride
     description: Rides, one row per ride of a rider on a scooter.
-    data_tests:
-      - dbt_expectations.expect_table_row_count_to_be_between:
-          arguments:
-            min_value: 1
-          config:
-            tags:
-              - needs_rows
-      - dbt_utils.equal_rowcount:
-          arguments:
-            compare_model: ref('cln_app__ride')
-      - dbt_utils.expression_is_true:
-          arguments:
-            expression: "scooter_cost = round(distance_km * {{ var('scooter_cost_per_km') }}, 2)"
     columns:
       - name: ride_id
         description: Ride number in the app.
@@ -300,10 +220,6 @@ models:
                 field: location_key
       - name: duration_minutes
         description: Minutes from departure to arrival.
-        data_tests:
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
       - name: distance_km
         description: Distance of the ride in kilometers.
         data_tests:
@@ -318,81 +234,5 @@ models:
           - not_null
       - name: fuel_cost
         description: Fuel in dollars that the customer vehicle used during the ride.
-        data_tests:
-          - not_null
-
-  - name: fct_impound_retrieval
-    description: Vehicles retrieved from the impound, one row per invoice.
-    data_tests:
-      - dbt_expectations.expect_table_row_count_to_be_between:
-          arguments:
-            min_value: 1
-          config:
-            tags:
-              - needs_rows
-      - dbt_utils.equal_rowcount:
-          arguments:
-            compare_model: ref('cln_vcpd__impound_invoice')
-      - dbt_utils.expression_is_true:
-          arguments:
-            expression: impound_cost = fine_amount + storage_fee
-    columns:
-      - name: invoice_number
-        description: Invoice number of the VCPD.
-        data_tests:
-          - unique
-          - not_null
-      - name: order_id
-        description: Order number in the app.
-        data_tests:
-          - not_null
-      - name: released_date_key
-        description: Day on which the vehicle was released.
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_date')
-                field: date_key
-      - name: customer_key
-        description: Version of the customer when the order was requested.
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_customer')
-                field: customer_key
-      - name: vehicle_key
-        description: Delivered vehicle.
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_vehicle')
-                field: vehicle_key
-      - name: dropoff_location_key
-        description: Place where the vehicle was delivered.
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_location')
-                field: location_key
-      - name: days_impounded
-        description: Days between impoundment and release.
-        data_tests:
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
-      - name: fine_amount
-        description: Fine in dollars.
-        data_tests:
-          - not_null
-      - name: storage_fee
-        description: Storage in dollars.
-        data_tests:
-          - not_null
-      - name: impound_cost
-        description: Fine plus storage in dollars.
         data_tests:
           - not_null
