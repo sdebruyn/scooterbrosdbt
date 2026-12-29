@@ -15,13 +15,6 @@ models:
         data_tests:
           - unique
           - not_null
-          - dbt_expectations.expect_column_distinct_values_to_contain_set:
-              arguments:
-                value_set:
-                  - -1
-              config:
-                tags:
-                  - needs_rows
       - name: customer_id
         description: CRM customer ID, the same for every version of a customer; use it to count customers.
       - name: customer_name
@@ -45,17 +38,10 @@ models:
     description: "Calendar, one row per day in the range of `calendar_start_date` and `calendar_end_date`."
     columns:
       - name: date_key
-        description: "Date as `yyyymmdd` integer; `-1` for an empty date or a date outside the calendar."
+        description: Date as `yyyymmdd` integer.
         data_tests:
           - unique
           - not_null
-          - dbt_expectations.expect_column_distinct_values_to_contain_set:
-              arguments:
-                value_set:
-                  - -1
-              config:
-                tags:
-                  - needs_rows
       - name: calendar_date
         description: The day itself.
         data_tests:
@@ -77,13 +63,6 @@ models:
         data_tests:
           - unique
           - not_null
-          - dbt_expectations.expect_column_distinct_values_to_contain_set:
-              arguments:
-                value_set:
-                  - -1
-              config:
-                tags:
-                  - needs_rows
       - name: location_id
         description: ID in the location data.
         data_tests:
@@ -91,11 +70,11 @@ models:
       - name: location_name
         description: Name of the place.
       - name: zone
-        description: "Neighborhood or town; `Unknown` when the source has none."
+        description: Neighborhood or town.
         data_tests:
           - not_null
       - name: region
-        description: "Part of Leonida, such as Vice City or Leonida Keys; `Unknown` when the source has none."
+        description: Part of Leonida, such as Vice City or Leonida Keys.
         data_tests:
           - not_null
 
@@ -107,13 +86,6 @@ models:
         data_tests:
           - unique
           - not_null
-          - dbt_expectations.expect_column_distinct_values_to_contain_set:
-              arguments:
-                value_set:
-                  - -1
-              config:
-                tags:
-                  - needs_rows
       - name: repair_shop_name
         description: Name of the shop.
         data_tests:
@@ -129,13 +101,6 @@ models:
         data_tests:
           - unique
           - not_null
-          - dbt_expectations.expect_column_distinct_values_to_contain_set:
-              arguments:
-                value_set:
-                  - -1
-              config:
-                tags:
-                  - needs_rows
       - name: rider_id
         description: ID in the app.
         data_tests:
@@ -153,13 +118,6 @@ models:
         data_tests:
           - unique
           - not_null
-          - dbt_expectations.expect_column_distinct_values_to_contain_set:
-              arguments:
-                value_set:
-                  - -1
-              config:
-                tags:
-                  - needs_rows
       - name: scooter_id
         description: ID in the app.
         data_tests:
@@ -179,13 +137,6 @@ models:
         data_tests:
           - unique
           - not_null
-          - dbt_expectations.expect_column_distinct_values_to_contain_set:
-              arguments:
-                value_set:
-                  - -1
-              config:
-                tags:
-                  - needs_rows
       - name: service_id
         description: ID in the app.
         data_tests:
@@ -201,13 +152,6 @@ models:
         data_tests:
           - unique
           - not_null
-          - dbt_expectations.expect_column_distinct_values_to_contain_set:
-              arguments:
-                value_set:
-                  - -1
-              config:
-                tags:
-                  - needs_rows
       - name: license_plate
         description: License plate.
         data_tests:

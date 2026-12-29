@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: cln_app__order
-    description: Orders, one row per request of a customer. An order without a pickup location is an impound retrieval.
+    description: Orders, one row per request of a customer.
     data_tests:
       - dbt_utils.expression_is_true:
           arguments:
@@ -27,13 +27,6 @@ models:
               arguments:
                 to: ref('cln_registry__vehicle')
                 field: license_plate
-      - name: pickup_location_id
-        description: Empty for an impound retrieval.
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('cln_geo__location')
-                field: location_id
       - name: dropoff_location_id
         data_tests:
           - not_null

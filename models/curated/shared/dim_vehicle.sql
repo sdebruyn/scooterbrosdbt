@@ -11,8 +11,6 @@ with
             vehicles.vehicle_model,
             vehicles.vehicle_class
         from vehicles
-        union all
-        select -1, null, 'Unknown', 'Unknown', 'Unknown'
     )
 
 select * from final

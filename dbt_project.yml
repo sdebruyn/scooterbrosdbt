@@ -45,7 +45,7 @@ vars:
   scooter_cost_per_km: 0.50
   # Days over which the one-time Premium payment is recognized as revenue: 5 years of 365 days.
   premium_term_days: 1825
-  # Range of dim_date; date_key() returns -1 for dates outside it.
+  # Range of dim_date.
   calendar_start_date: "2010-01-01"
   calendar_end_date: "2030-12-31"
 

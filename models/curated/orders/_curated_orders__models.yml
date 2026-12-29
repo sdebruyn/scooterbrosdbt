@@ -49,14 +49,6 @@ models:
               arguments:
                 to: ref('dim_vehicle')
                 field: vehicle_key
-      - name: pickup_location_key
-        description: "Place where the vehicle was picked up; `-1` for an impound retrieval."
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_location')
-                field: location_key
       - name: dropoff_location_key
         description: Place where the vehicle was delivered.
         data_tests:

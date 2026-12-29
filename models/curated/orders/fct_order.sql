@@ -108,10 +108,9 @@ with
         select
             orders.order_id,
             {{ date_key('orders.requested_at') }} as requested_date_key,
-            coalesce(customers.customer_key, -1) as customer_key,
-            coalesce(vehicles.vehicle_key, -1) as vehicle_key,
-            coalesce(pickup_locations.location_key, -1) as pickup_location_key,
-            coalesce(dropoff_locations.location_key, -1) as dropoff_location_key,
+            customers.customer_key,
+            vehicles.vehicle_key,
+            locations.location_key as dropoff_location_key,
             orders.order_status,
             orders.requested_at,
             datediff(minute, orders.requested_at, orders.delivered_at) as lead_time_minutes,
@@ -136,10 +135,8 @@ with
             and customers.valid_to > orders.requested_at
         left join vehicles
             on vehicles.license_plate = orders.license_plate
-        left join locations as pickup_locations
-            on pickup_locations.location_id = orders.pickup_location_id
-        left join locations as dropoff_locations
-            on dropoff_locations.location_id = orders.dropoff_location_id
+        left join locations
+            on locations.location_id = orders.dropoff_location_id
     )
 
 select * from final

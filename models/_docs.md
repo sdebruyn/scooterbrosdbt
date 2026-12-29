@@ -1,5 +1,5 @@
 {% docs dimension_key_column %}
-Integer key of the dimension. `-1` is the unknown member, for a fact whose reference is empty or not in the dimension.
+Integer key of the dimension.
 The key can change when the dimension is rebuilt, so build a dimension together with its facts: `dbt build -s <dimension>+`.
 After a failed run, some facts can still have the old keys: fix the error and run a full build before anyone uses the reports.
 {% enddocs %}

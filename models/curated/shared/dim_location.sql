@@ -8,11 +8,9 @@ with
             cast(row_number() over (order by locations.location_id) as bigint) as location_key,
             locations.location_id,
             locations.location_name,
-            coalesce(locations.zone, 'Unknown') as zone,
-            coalesce(locations.region, 'Unknown') as region
+            locations.zone,
+            locations.region
         from locations
-        union all
-        select -1, null, 'Unknown', 'Unknown', 'Unknown'
     )
 
 select * from final

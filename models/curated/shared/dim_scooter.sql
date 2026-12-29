@@ -11,8 +11,6 @@ with
             scooters.purchase_price,
             scooters.depot
         from scooters
-        union all
-        select -1, null, null, null, 'Unknown'
     )
 
 select * from final
