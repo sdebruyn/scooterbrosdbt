@@ -71,3 +71,12 @@ sources:
     tables:
       - name: vehicles
         description: Registered vehicles.
+
+  - name: vcpd
+    description: The Vice City Police Department (VCPD), which impounds vehicles and invoices their release.
+    database: lh_raw
+    schema: vcpd
+    config: *raw_config
+    tables:
+      - name: impound_invoices
+        description: Invoices for vehicles that Scooter Bros retrieved from the impound.

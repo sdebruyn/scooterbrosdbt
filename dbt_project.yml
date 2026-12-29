@@ -52,11 +52,3 @@ models:
       +materialized: table
       +docs:
         node_color: "#B8860B"
-      orders:
-        fct_order:
-          +enabled: false  # exercise 3: true when fct_impound_retrieval works
-
-data_tests:
-  scooterbros:
-    assert_design_example_margins:
-      +enabled: false  # exercise 3: true when fct_impound_retrieval works
