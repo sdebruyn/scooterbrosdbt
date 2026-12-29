@@ -33,7 +33,7 @@ sources:
         description: Scooters owned by Scooter Bros.
         data_tests: *transform_tests
       - name: services
-        description: Services that customers can order, with their standard rate.
+        description: Services that customers can order.
         data_tests: *transform_tests
 
   - name: buckme

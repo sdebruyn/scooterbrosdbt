@@ -33,14 +33,6 @@ models:
               arguments:
                 to: ref('dim_date')
                 field: date_key
-      - name: delivered_date_key
-        description: "Day of the delivery; `-1` for a failed or cancelled order."
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_date')
-                field: date_key
       - name: customer_key
         description: Version of the customer when the order was requested.
         data_tests:
@@ -57,22 +49,6 @@ models:
               arguments:
                 to: ref('dim_vehicle')
                 field: vehicle_key
-      - name: rider_key
-        description: "Rider of the first ride; `-1` for an order without rides. An order can have rides of several riders, so take the cost per rider from `fct_ride`."
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_rider')
-                field: rider_key
-      - name: scooter_key
-        description: "Scooter of the first ride; `-1` for an order without rides. Take the cost per scooter from `fct_ride`."
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_scooter')
-                field: scooter_key
       - name: pickup_location_key
         description: "Place where the vehicle was picked up; `-1` for an impound retrieval."
         data_tests:
@@ -95,20 +71,9 @@ models:
           - not_null
       - name: requested_at
         description: Time of the request.
-      - name: delivered_at
-        description: Time of the delivery.
-      - name: returned_at
-        description: Time at which the rider was back with the scooter.
       - name: lead_time_minutes
         description: Minutes from request to delivery; empty for a failed or cancelled order.
         data_tests:
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
-      - name: ride_count
-        description: Number of rides for the order; 0 for a cancelled order.
-        data_tests:
-          - not_null
           - dbt_utils.accepted_range:
               arguments:
                 min_value: 0
@@ -186,10 +151,6 @@ models:
         description: Revenue minus rider, scooter, vehicle, and impound cost, in dollars.
         data_tests:
           - not_null
-      - name: is_profitable
-        description: The contribution margin is above $0.
-        data_tests:
-          - not_null
 
   - name: fct_order_line
     description: Revenue per service within an order, one row per service.
@@ -227,14 +188,6 @@ models:
               arguments:
                 to: ref('dim_date')
                 field: date_key
-      - name: delivered_date_key
-        description: "Day of the delivery, on which the revenue is earned; `-1` for a failed order."
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_date')
-                field: date_key
       - name: customer_key
         description: Version of the customer when the order was requested.
         data_tests:
@@ -259,14 +212,6 @@ models:
               arguments:
                 to: ref('dim_service')
                 field: service_key
-      - name: pickup_location_key
-        description: "Place where the vehicle was picked up; `-1` for an impound retrieval."
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_location')
-                field: location_key
       - name: dropoff_location_key
         description: Place where the vehicle was delivered.
         data_tests:
@@ -353,14 +298,6 @@ models:
               arguments:
                 to: ref('dim_scooter')
                 field: scooter_key
-      - name: pickup_location_key
-        description: "Place where the vehicle was picked up; `-1` for an impound retrieval."
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_location')
-                field: location_key
       - name: dropoff_location_key
         description: Place where the vehicle was delivered.
         data_tests:
@@ -369,10 +306,6 @@ models:
               arguments:
                 to: ref('dim_location')
                 field: location_key
-      - name: departed_at
-        description: Time of departure.
-      - name: arrived_at
-        description: Time of arrival.
       - name: duration_minutes
         description: Minutes from departure to arrival.
         data_tests:
@@ -421,22 +354,6 @@ models:
         description: Order number in the app.
         data_tests:
           - not_null
-      - name: invoice_date_key
-        description: Day of the invoice.
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_date')
-                field: date_key
-      - name: impounded_date_key
-        description: Day on which the vehicle was impounded.
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_date')
-                field: date_key
       - name: released_date_key
         description: Day on which the vehicle was released.
         data_tests:

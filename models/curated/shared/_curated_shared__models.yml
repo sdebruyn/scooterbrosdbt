@@ -4,9 +4,6 @@ models:
   - name: dim_customer
     description: Customers with their history (SCD2), one row per customer and Premium status. A fact refers to the version that was valid when the order was requested.
     data_tests:
-      - dbt_utils.expression_is_true:
-          arguments:
-            expression: is_current = 0 or customer_id is not null
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns:
@@ -31,16 +28,10 @@ models:
         description: First and last name as far as they are known.
         data_tests:
           - not_null
-      - name: first_name
-        description: Empty when unknown.
-      - name: last_name
-        description: Empty when unknown.
       - name: is_premium
         description: The customer had Premium in this period.
         data_tests:
           - not_null
-      - name: premium_start_date
-        description: Day on which the customer bought Premium; empty in the periods without Premium.
       - name: valid_from
         description: Start of the period; 1900-01-01 for the first version.
         data_tests:
@@ -49,20 +40,9 @@ models:
         description: End of the period, exclusive; 9999-12-31 for the current version.
         data_tests:
           - not_null
-      - name: is_current
-        description: "This is the latest version of the customer; false for the member `-1`."
-        data_tests:
-          - not_null
 
   - name: dim_date
     description: "Calendar, one row per day in the range of `calendar_start_date` and `calendar_end_date`."
-    data_tests:
-      - dbt_utils.unique_combination_of_columns:
-          arguments:
-            combination_of_columns:
-              - iso_year
-              - iso_week
-              - weekday_name
     columns:
       - name: date_key
         description: "Date as `yyyymmdd` integer; `-1` for an empty date or a date outside the calendar."
@@ -82,26 +62,12 @@ models:
           - unique
       - name: year
         description: Calendar year.
-      - name: quarter
-        description: Quarter of the year, 1 to 4.
-      - name: month
-        description: Month of the year, 1 to 12.
-      - name: month_name
-        description: English name of the month.
       - name: year_month
         description: "Year and month as `yyyy-mm`; sorts `month_label`."
       - name: month_label
         description: Month with its year, such as Mar 2022, for the axis of a chart. Sort it by `year_month`.
       - name: quarter_label
         description: Quarter with its year, such as 2022 Q1, for the axis of a chart.
-      - name: iso_year
-        description: "Year that the ISO week belongs to; differs from `year` around New Year."
-      - name: iso_week
-        description: "ISO week number; the first week of a year holds its first Thursday. Combine it with `iso_year`, not with `year`."
-      - name: weekday_name
-        description: English name of the weekday.
-      - name: is_weekend
-        description: Saturday or Sunday.
 
   - name: dim_location
     description: Places in Leonida where vehicles are picked up and delivered, one row per place.
@@ -124,8 +90,6 @@ models:
           - unique
       - name: location_name
         description: Name of the place.
-      - name: location_type
-        description: Kind of place, such as neighborhood, landmark, hotel, or garage.
       - name: zone
         description: "Neighborhood or town; `Unknown` when the source has none."
         data_tests:
@@ -136,7 +100,7 @@ models:
           - not_null
 
   - name: dim_repair_shop
-    description: Repair shops that work for Scooter Bros, one row per shop, with the details of its latest work order.
+    description: Repair shops that work for Scooter Bros, one row per shop, with the zone on its latest work order.
     columns:
       - name: repair_shop_key
         description: "{{ doc('dimension_key_column') }}"
@@ -156,8 +120,6 @@ models:
           - unique
       - name: repair_shop_zone
         description: Neighborhood or town of the shop.
-      - name: specialization
-        description: Kind of vehicles or work that the shop is known for.
 
   - name: dim_rider
     description: Self-employed riders who deliver the vehicles, one row per rider.
@@ -230,8 +192,6 @@ models:
           - unique
       - name: service_name
         description: Name of the service in the app.
-      - name: standard_rate
-        description: List price in dollars, before distance and damage.
 
   - name: dim_vehicle
     description: Customer vehicles from the vehicle registry, one row per license plate.
@@ -258,5 +218,3 @@ models:
         description: Model name without the brand.
       - name: vehicle_class
         description: Class, such as Muscle or Sports.
-      - name: vehicle_value
-        description: Registration cost in dollars, used as a proxy for the value because the register has no purchase prices; empty when unknown.

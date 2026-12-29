@@ -31,14 +31,6 @@ models:
               arguments:
                 to: ref('dim_date')
                 field: date_key
-      - name: completed_date_key
-        description: Day on which the repair was finished.
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('dim_date')
-                field: date_key
       - name: customer_key
         description: Version of the customer when the order was requested.
         data_tests:
@@ -71,8 +63,6 @@ models:
               arguments:
                 to: ref('dim_repair_shop')
                 field: repair_shop_key
-      - name: invoice_number
-        description: Invoice number of the repair shop.
       - name: work_description
         description: Work done according to the shop.
       - name: repair_days

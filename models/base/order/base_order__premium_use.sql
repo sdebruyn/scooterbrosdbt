@@ -59,7 +59,6 @@ with
     final as (
         select
             running_totals.order_id,
-            running_totals.customer_id,
             running_totals.premium_start_date,
             running_totals.premium_amount,
             running_totals.used_date,

@@ -14,7 +14,3 @@ models:
           - not_null
       - name: first_name
         description: Also holds a nickname when that is the only known name.
-      - name: updated_at
-        description: Time at which the customer signed up or was last changed in the CRM.
-        data_tests:
-          - not_null
