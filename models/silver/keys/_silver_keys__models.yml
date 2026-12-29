@@ -1,0 +1,114 @@
+version: 2
+
+models:
+  - name: slv_keys__customer
+    description: Durable keys of customers.
+    columns:
+      - name: natural_key
+        description: CRM customer ID.
+        data_tests:
+          - unique
+          - not_null
+      - name: durable_key
+        description: "{{ doc('durable_key_column') }}"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: slv_keys__customer_version
+    description: "Durable keys of customer versions, used as surrogate key of `dim_customer`."
+    columns:
+      - name: natural_key
+        description: CRM customer ID followed by the Premium status.
+        data_tests:
+          - unique
+          - not_null
+      - name: durable_key
+        description: "{{ doc('durable_key_column') }}"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: slv_keys__vehicle
+    description: Durable keys of vehicles.
+    columns:
+      - name: natural_key
+        description: License plate.
+        data_tests:
+          - unique
+          - not_null
+      - name: durable_key
+        description: "{{ doc('durable_key_column') }}"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: slv_keys__rider
+    description: Durable keys of riders.
+    columns:
+      - name: natural_key
+        description: Rider ID in the app.
+        data_tests:
+          - unique
+          - not_null
+      - name: durable_key
+        description: "{{ doc('durable_key_column') }}"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: slv_keys__scooter
+    description: Durable keys of scooters.
+    columns:
+      - name: natural_key
+        description: Scooter ID in the app.
+        data_tests:
+          - unique
+          - not_null
+      - name: durable_key
+        description: "{{ doc('durable_key_column') }}"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: slv_keys__location
+    description: Durable keys of locations.
+    columns:
+      - name: natural_key
+        description: Location ID.
+        data_tests:
+          - unique
+          - not_null
+      - name: durable_key
+        description: "{{ doc('durable_key_column') }}"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: slv_keys__service
+    description: Durable keys of services.
+    columns:
+      - name: natural_key
+        description: Service ID in the app.
+        data_tests:
+          - unique
+          - not_null
+      - name: durable_key
+        description: "{{ doc('durable_key_column') }}"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: slv_keys__repair_shop
+    description: Durable keys of repair shops.
+    columns:
+      - name: natural_key
+        description: Name of the repair shop.
+        data_tests:
+          - unique
+          - not_null
+      - name: durable_key
+        description: "{{ doc('durable_key_column') }}"
+        data_tests:
+          - unique
+          - not_null

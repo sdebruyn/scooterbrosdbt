@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+
+# dbt
+target/
+dbt_packages/
+logs/
+.user.yml
+
+# Secrets
+.env
+
+# Workshop material outside the dbt project
+apps/
+data_generator/
+fabric/
+slides/

@@ -1,0 +1,5 @@
+version: 2
+
+data_tests:
+  - name: assert_design_example_margins
+    description: Orders 1001 to 1005 in the source reproduce the example table of the design and must end up at the same contribution margin.

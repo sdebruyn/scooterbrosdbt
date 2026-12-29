@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: slv_geo__location
+    description: Places in Leonida, one row per place.
+    columns:
+      - name: location_id
+        data_tests:
+          - unique
+          - not_null
+      - name: location_name
+        data_tests:
+          - not_null
+      - name: location_type
+        description: Kind of place, such as neighborhood, landmark, hotel, or garage.
+        data_tests:
+          - not_null
+      - name: zone
+        description: Neighborhood or town in which the place lies; empty when unknown.
+      - name: region
+        description: Part of Leonida, such as Vice City or Leonida Keys; empty when unknown.

@@ -1,0 +1,476 @@
+version: 2
+
+models:
+  - name: fct_order
+    description: "Result per order, one row per order: revenue, every cost group, and the contribution margin. Overhead is not included."
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments:
+            min_value: 1
+          config:
+            tags:
+              - needs_rows
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('slv_app__order')
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: revenue = charged_amount + accrued_premium_revenue
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: contribution_margin = revenue - rider_cost - scooter_cost - vehicle_cost - impound_cost
+    columns:
+      - name: order_id
+        description: Order number in the app.
+        data_tests:
+          - unique
+          - not_null
+      - name: requested_date_key
+        description: Day of the request.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: delivered_date_key
+        description: "Day of the delivery; `-1` for a failed or cancelled order."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: customer_key
+        description: Version of the customer when the order was requested.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: vehicle_key
+        description: Delivered vehicle.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vehicle')
+                field: vehicle_key
+      - name: rider_key
+        description: "Rider of the first ride; `-1` for an order without rides. An order can have rides of several riders, so take the cost per rider from `fct_ride`."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_rider')
+                field: rider_key
+      - name: scooter_key
+        description: "Scooter of the first ride; `-1` for an order without rides. Take the cost per scooter from `fct_ride`."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_scooter')
+                field: scooter_key
+      - name: pickup_location_key
+        description: "Place where the vehicle was picked up; `-1` for an impound retrieval."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_key
+      - name: dropoff_location_key
+        description: Place where the vehicle was delivered.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_key
+      - name: order_status
+        description: Delivered, failed, or cancelled. A cancelled order has no revenue and no costs, a failed order only costs.
+        data_tests:
+          - not_null
+      - name: requested_at
+        description: Time of the request.
+      - name: delivered_at
+        description: Time of the delivery.
+      - name: returned_at
+        description: Time at which the rider was back with the scooter.
+      - name: lead_time_minutes
+        description: Minutes from request to delivery; empty for a failed or cancelled order.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: ride_count
+        description: Number of rides for the order; 0 for a cancelled order.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: distance_km
+        description: Kilometers of all rides of the order together; 0 for a cancelled order.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: is_premium_use
+        description: The order was a free Premium turn.
+        data_tests:
+          - not_null
+      - name: charged_amount
+        description: Amount in dollars that the customer paid for the services of the order.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: accrued_premium_revenue
+        description: Part of the Premium payment in dollars that the order recognizes; 0 for an order that is not a free Premium turn.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: revenue
+        description: "Sum of `charged_amount` and `accrued_premium_revenue`, in dollars."
+        data_tests:
+          - not_null
+      - name: rider_cost
+        description: Ride fees in dollars.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: scooter_cost
+        description: Flat scooter cost of the rides in dollars.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: vehicle_cost
+        description: Repair invoices plus fuel for the customer vehicle, in dollars.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: impound_cost
+        description: Fine plus storage in dollars.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: contribution_margin
+        description: Revenue minus rider, scooter, vehicle, and impound cost, in dollars.
+        data_tests:
+          - not_null
+      - name: is_profitable
+        description: The contribution margin is above $0.
+        data_tests:
+          - not_null
+
+  - name: fct_order_line
+    description: Revenue per service within an order, one row per service.
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments:
+            min_value: 1
+          config:
+            tags:
+              - needs_rows
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('slv_app__order_line')
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: is_premium_use = 0 or charged_amount = 0
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: revenue = charged_amount + accrued_premium_revenue
+    columns:
+      - name: order_line_id
+        description: Order line number in the app.
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Order number in the app.
+        data_tests:
+          - not_null
+      - name: requested_date_key
+        description: Day of the request.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: delivered_date_key
+        description: "Day of the delivery, on which the revenue is earned; `-1` for a failed order."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: customer_key
+        description: Version of the customer when the order was requested.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: vehicle_key
+        description: Delivered vehicle.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vehicle')
+                field: vehicle_key
+      - name: service_key
+        description: Ordered service.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_service')
+                field: service_key
+      - name: pickup_location_key
+        description: "Place where the vehicle was picked up; `-1` for an impound retrieval."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_key
+      - name: dropoff_location_key
+        description: Place where the vehicle was delivered.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_key
+      - name: order_status
+        description: Delivered or failed. A cancelled order has no lines, and a failed order has no revenue, so leave it out of an average amount.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - delivered
+                  - failed
+      - name: is_premium_use
+        description: The order was one of the free daily Premium turns.
+        data_tests:
+          - not_null
+      - name: charged_amount
+        description: Amount in dollars that the customer paid for the service; 0 for a free Premium turn and for a failed order.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: accrued_premium_revenue
+        description: Part of the Premium payment in dollars that the order recognizes. The first line of the order carries it, the other lines have 0.
+        data_tests:
+          - not_null
+      - name: revenue
+        description: Charged amount plus accrued Premium revenue, in dollars.
+        data_tests:
+          - not_null
+
+  - name: fct_ride
+    description: Rides, one row per ride of a rider on a scooter.
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments:
+            min_value: 1
+          config:
+            tags:
+              - needs_rows
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('slv_app__ride')
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "scooter_cost = round(distance_km * {{ var('scooter_cost_per_km') }}, 2)"
+    columns:
+      - name: ride_id
+        description: Ride number in the app.
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Order number in the app.
+        data_tests:
+          - not_null
+      - name: departed_date_key
+        description: Day of the departure.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: rider_key
+        description: Rider of the ride.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_rider')
+                field: rider_key
+      - name: scooter_key
+        description: Scooter of the ride.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_scooter')
+                field: scooter_key
+      - name: pickup_location_key
+        description: "Place where the vehicle was picked up; `-1` for an impound retrieval."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_key
+      - name: dropoff_location_key
+        description: Place where the vehicle was delivered.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_key
+      - name: departed_at
+        description: Time of departure.
+      - name: arrived_at
+        description: Time of arrival.
+      - name: duration_minutes
+        description: Minutes from departure to arrival.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: distance_km
+        description: Distance of the ride in kilometers.
+        data_tests:
+          - not_null
+      - name: rider_fee
+        description: Amount in dollars paid to the rider.
+        data_tests:
+          - not_null
+      - name: scooter_cost
+        description: "Distance times the flat rate `scooter_cost_per_km`, in dollars."
+        data_tests:
+          - not_null
+      - name: fuel_cost
+        description: Fuel in dollars that the customer vehicle used during the ride.
+        data_tests:
+          - not_null
+
+  - name: fct_impound_retrieval
+    description: Vehicles retrieved from the impound, one row per invoice.
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments:
+            min_value: 1
+          config:
+            tags:
+              - needs_rows
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('slv_vcpd__impound_invoice')
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: impound_cost = fine_amount + storage_fee
+    columns:
+      - name: invoice_number
+        description: Invoice number of the VCPD.
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Order number in the app.
+        data_tests:
+          - not_null
+      - name: invoice_date_key
+        description: Day of the invoice.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: impounded_date_key
+        description: Day on which the vehicle was impounded.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: released_date_key
+        description: Day on which the vehicle was released.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: customer_key
+        description: Version of the customer when the order was requested.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: vehicle_key
+        description: Delivered vehicle.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vehicle')
+                field: vehicle_key
+      - name: dropoff_location_key
+        description: Place where the vehicle was delivered.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_key
+      - name: days_impounded
+        description: Days between impoundment and release.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: fine_amount
+        description: Fine in dollars.
+        data_tests:
+          - not_null
+      - name: storage_fee
+        description: Storage in dollars.
+        data_tests:
+          - not_null
+      - name: impound_cost
+        description: Fine plus storage in dollars.
+        data_tests:
+          - not_null

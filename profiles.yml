@@ -1,0 +1,28 @@
+# Sign in with `az login` first; there are no secrets in this file.
+# DBT_FABRIC_SERVER overrides the SQL connection string of the Warehouse.
+scooterbros:
+  target: local
+  outputs:
+    # Personal schemas: zzz_<user>_<layer>.
+    local: &local
+      type: fabric
+      server: "{{ env_var('DBT_FABRIC_SERVER', 'm7awjeefjdxubhzudbjsdcxkqy-7i7di43u3bvuriq2i6wlzg7zpy.datawarehouse.fabric.microsoft.com') }}"
+      port: 1433
+      database: dwh
+      schema: "{{ ('zzz_' ~ env_var('USER', env_var('USERNAME', 'developer'))) | lower }}"
+      authentication: CLI
+      threads: 4
+      retries: 3
+      login_timeout: 60
+    # Pull requests: ci_pr_<number>_<layer>, dropped at the end of .github/workflows/ci.yml.
+    ci:
+      <<: *local
+      schema: "{{ env_var('DBT_CI_SCHEMA', 'ci') }}"
+      threads: 8
+    # Shared schemas without a prefix: silver and gold.
+    # The notebook nb_run_dbt sets DBT_FABRIC_AUTHENTICATION to notebookutils.
+    prod:
+      <<: *local
+      schema: dbt
+      authentication: "{{ env_var('DBT_FABRIC_AUTHENTICATION', 'CLI') }}"
+      threads: 8

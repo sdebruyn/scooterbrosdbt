@@ -1,0 +1,54 @@
+name: CD
+
+# Copies the dbt project to Files/dbt in the Lakehouse lh_code, where the notebook nb_run_dbt reads it.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: cd
+
+jobs:
+  deploy:
+    name: Deploy to lh_code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Check that the project parses
+        run: |
+          uv run --locked dbt deps
+          uv run --locked dbt parse --target ci
+
+      # Only files in git, plus the locked packages for the notebook.
+      - name: Collect the files
+        run: |
+          mkdir deploy
+          git archive HEAD -- . ':!.github' | tar -x -C deploy
+          uv export --locked --no-dev --quiet --no-annotate --no-header --no-hashes --output-file deploy/requirements.txt
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      - name: Replace Files/dbt
+        env:
+          AZCOPY_AUTO_LOGIN_TYPE: AZCLI
+          AZCOPY_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+        run: |
+          host=onelake.dfs.fabric.microsoft.com
+          destination="https://$host/${{ vars.FABRIC_WORKSPACE_ID }}/${{ vars.FABRIC_CODE_LAKEHOUSE_ID }}/Files/dbt/"
+          if azcopy list "$destination" --trusted-microsoft-suffixes=$host | grep -aqv '^INFO:'; then
+            azcopy rm "$destination" --recursive --trusted-microsoft-suffixes=$host
+          fi
+          azcopy copy "deploy/*" "$destination" --recursive --put-md5 --trusted-microsoft-suffixes=$host

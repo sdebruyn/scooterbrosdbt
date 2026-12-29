@@ -1,0 +1,70 @@
+name: scooterbros
+version: "1.0.0"
+config-version: 2
+profile: scooterbros
+
+model-paths:
+  - models
+macro-paths:
+  - macros
+seed-paths:
+  - seeds
+test-paths:
+  - tests
+
+clean-targets:
+  - target
+  - dbt_packages
+  - logs
+
+# dbt-fabric ships Fabric versions of these packages' macros in the dbt namespace.
+dispatch:
+  - macro_namespace: dbt_utils
+    search_order:
+      - dbt
+      - dbt_utils
+  - macro_namespace: dbt_expectations
+    search_order:
+      - dbt
+      - dbt_expectations
+  - macro_namespace: dbt_date
+    search_order:
+      - dbt
+      - dbt_date
+
+flags:
+  # Selecting a model runs only the tests whose models are selected too, or exist because a selected model reads them.
+  indirect_selection: buildable
+  require_generic_test_arguments_property: true
+  require_resource_names_without_spaces: true
+  send_anonymous_usage_stats: false
+  validate_macro_args: true
+
+vars:
+  # Flat cost of an own scooter per kilometer in dollars; covers depreciation, charging, maintenance, and theft.
+  scooter_cost_per_km: 0.50
+  # Days over which the one-time Premium payment is recognized as revenue: 5 years of 365 days.
+  premium_term_days: 1825
+  # Range of dim_date; date_key() returns -1 for dates outside it.
+  calendar_start_date: "2010-01-01"
+  calendar_end_date: "2030-12-31"
+
+# node_color colors each layer in the lineage graph of dbt docs; the legend is in models/overview.md.
+# dbt has no node_color for sources: the notebook that generates the published docs colors those bronze (#CD7F32).
+models:
+  scooterbros:
+    +on_schema_change: append_new_columns
+    +incremental_strategy: merge
+    silver:
+      +materialized: view
+      +docs:
+        node_color: "#A7B0B8"
+      keys:
+        # Durable key maps only append; --full-refresh never rebuilds them.
+        +materialized: incremental
+        +incremental_strategy: append
+        +full_refresh: false
+    gold:
+      +materialized: table
+      +docs:
+        node_color: "#E6B800"

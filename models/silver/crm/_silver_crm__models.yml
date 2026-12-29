@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: slv_crm__customer
+    description: Customers, one row per customer. A character without a full name has only a first name or only a last name.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: coalesce(first_name, last_name) is not null
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: first_name
+        description: Also holds a nickname when that is the only known name.
+      - name: updated_at
+        description: Time at which the customer signed up or was last changed in the CRM.
+        data_tests:
+          - not_null

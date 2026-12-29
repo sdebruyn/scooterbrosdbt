@@ -1,0 +1,260 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: Customers with their history (SCD2), one row per customer and Premium status. A fact refers to the version that was valid when the order was requested.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: is_current = 0 or customer_id is not null
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - customer_durable_key
+              - valid_from
+    columns:
+      - name: customer_key
+        description: "{{ doc('dimension_key_column') }}"
+        data_tests:
+          - unique
+          - not_null
+          - dbt_expectations.expect_column_distinct_values_to_contain_set:
+              arguments:
+                value_set:
+                  - -1
+              config:
+                tags:
+                  - needs_rows
+      - name: customer_durable_key
+        description: The same for every version of a customer; use it to count customers.
+        data_tests:
+          - not_null
+      - name: customer_id
+        description: CRM customer ID.
+      - name: customer_name
+        description: First and last name as far as they are known.
+        data_tests:
+          - not_null
+      - name: first_name
+        description: Empty when unknown.
+      - name: last_name
+        description: Empty when unknown.
+      - name: is_premium
+        description: The customer had Premium in this period.
+        data_tests:
+          - not_null
+      - name: premium_start_date
+        description: Day on which the customer bought Premium; empty in the periods without Premium.
+      - name: valid_from
+        description: Start of the period; 1900-01-01 for the first version.
+        data_tests:
+          - not_null
+      - name: valid_to
+        description: End of the period, exclusive; 9999-12-31 for the current version.
+        data_tests:
+          - not_null
+      - name: is_current
+        description: "This is the latest version of the customer; false for the member `-1`."
+        data_tests:
+          - not_null
+
+  - name: dim_date
+    description: "Calendar, one row per day in the range of `calendar_start_date` and `calendar_end_date`."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - iso_year
+              - iso_week
+              - weekday_name
+    columns:
+      - name: date_key
+        description: "Date as `yyyymmdd` integer; `-1` for an empty date or a date outside the calendar."
+        data_tests:
+          - unique
+          - not_null
+          - dbt_expectations.expect_column_distinct_values_to_contain_set:
+              arguments:
+                value_set:
+                  - -1
+              config:
+                tags:
+                  - needs_rows
+      - name: calendar_date
+        description: The day itself.
+        data_tests:
+          - unique
+      - name: year
+        description: Calendar year.
+      - name: quarter
+        description: Quarter of the year, 1 to 4.
+      - name: month
+        description: Month of the year, 1 to 12.
+      - name: month_name
+        description: English name of the month.
+      - name: year_month
+        description: "Year and month as `yyyy-mm`."
+      - name: iso_year
+        description: "Year that the ISO week belongs to; differs from `year` around New Year."
+      - name: iso_week
+        description: "ISO week number; the first week of a year holds its first Thursday. Combine it with `iso_year`, not with `year`."
+      - name: weekday_name
+        description: English name of the weekday.
+      - name: is_weekend
+        description: Saturday or Sunday.
+
+  - name: dim_location
+    description: Places in Leonida where vehicles are picked up and delivered, one row per place.
+    columns:
+      - name: location_key
+        description: "{{ doc('dimension_key_column') }}"
+        data_tests:
+          - unique
+          - not_null
+          - dbt_expectations.expect_column_distinct_values_to_contain_set:
+              arguments:
+                value_set:
+                  - -1
+              config:
+                tags:
+                  - needs_rows
+      - name: location_id
+        description: ID in the location data.
+        data_tests:
+          - unique
+      - name: location_name
+        description: Name of the place.
+      - name: location_type
+        description: Kind of place, such as neighborhood, landmark, hotel, or garage.
+      - name: zone
+        description: "Neighborhood or town; `Unknown` when the source has none."
+        data_tests:
+          - not_null
+      - name: region
+        description: Part of Leonida, such as Vice City or Leonida Keys; empty when unknown.
+
+  - name: dim_repair_shop
+    description: Repair shops that work for Scooter Bros, one row per shop, with the details of its latest work order.
+    columns:
+      - name: repair_shop_key
+        description: "{{ doc('dimension_key_column') }}"
+        data_tests:
+          - unique
+          - not_null
+          - dbt_expectations.expect_column_distinct_values_to_contain_set:
+              arguments:
+                value_set:
+                  - -1
+              config:
+                tags:
+                  - needs_rows
+      - name: repair_shop_name
+        description: Name of the shop.
+        data_tests:
+          - unique
+      - name: repair_shop_zone
+        description: Neighborhood or town of the shop.
+      - name: specialization
+        description: Kind of vehicles or work that the shop is known for.
+
+  - name: dim_rider
+    description: Self-employed riders who deliver the vehicles, one row per rider.
+    columns:
+      - name: rider_key
+        description: "{{ doc('dimension_key_column') }}"
+        data_tests:
+          - unique
+          - not_null
+          - dbt_expectations.expect_column_distinct_values_to_contain_set:
+              arguments:
+                value_set:
+                  - -1
+              config:
+                tags:
+                  - needs_rows
+      - name: rider_id
+        description: ID in the app.
+        data_tests:
+          - unique
+      - name: start_date
+        description: First day on which the rider worked for Scooter Bros.
+      - name: home_zone
+        description: Neighborhood or town where the rider usually starts.
+
+  - name: dim_scooter
+    description: Scooters owned by Scooter Bros, one row per scooter.
+    columns:
+      - name: scooter_key
+        description: "{{ doc('dimension_key_column') }}"
+        data_tests:
+          - unique
+          - not_null
+          - dbt_expectations.expect_column_distinct_values_to_contain_set:
+              arguments:
+                value_set:
+                  - -1
+              config:
+                tags:
+                  - needs_rows
+      - name: scooter_id
+        description: ID in the app.
+        data_tests:
+          - unique
+      - name: purchase_date
+        description: Day on which the scooter was bought.
+      - name: purchase_price
+        description: Purchase price in dollars.
+      - name: depot
+        description: Depot where the scooter is parked and charged.
+
+  - name: dim_service
+    description: Services that customers can order, one row per service.
+    columns:
+      - name: service_key
+        description: "{{ doc('dimension_key_column') }}"
+        data_tests:
+          - unique
+          - not_null
+          - dbt_expectations.expect_column_distinct_values_to_contain_set:
+              arguments:
+                value_set:
+                  - -1
+              config:
+                tags:
+                  - needs_rows
+      - name: service_id
+        description: ID in the app.
+        data_tests:
+          - unique
+      - name: service_name
+        description: Name of the service in the app.
+      - name: standard_rate
+        description: List price in dollars, before distance and damage.
+
+  - name: dim_vehicle
+    description: Customer vehicles from the vehicle registry, one row per license plate.
+    columns:
+      - name: vehicle_key
+        description: "{{ doc('dimension_key_column') }}"
+        data_tests:
+          - unique
+          - not_null
+          - dbt_expectations.expect_column_distinct_values_to_contain_set:
+              arguments:
+                value_set:
+                  - -1
+              config:
+                tags:
+                  - needs_rows
+      - name: license_plate
+        description: License plate.
+        data_tests:
+          - unique
+      - name: manufacturer
+        description: In-game brand; empty when unknown.
+      - name: vehicle_model
+        description: Model name without the brand.
+      - name: vehicle_class
+        description: In-game class, such as Muscle or Sports.
+      - name: vehicle_value
+        description: In-game registration cost in dollars, used as a proxy for the value because the game has no purchase prices; empty when unknown.

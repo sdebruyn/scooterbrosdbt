@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  bouncer:
+    name: dbt-bouncer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - run: uv run --locked dbt deps
+
+      - run: uv run --locked dbt parse --target ci
+
+      - run: uv run --locked dbt-bouncer run
+
+  # Builds the models that the pull request changes, and everything downstream of them, without rows in
+  # ci_pr_<number>_<layer> schemas of dwh. Unchanged parents are read from the schemas of the last run in Fabric.
+  # Tests with the tag needs_rows can't pass on empty tables, so they only run in Fabric.
+  build:
+    name: dbt build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      DBT_CI_SCHEMA: ci_pr_${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      - run: uv run --locked dbt deps
+
+      - name: Download the manifest of the last run in Fabric
+        env:
+          AZCOPY_AUTO_LOGIN_TYPE: AZCLI
+          AZCOPY_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+        run: |
+          host=onelake.dfs.fabric.microsoft.com
+          azcopy copy "https://$host/${{ vars.FABRIC_WORKSPACE_ID }}/${{ vars.FABRIC_CODE_LAKEHOUSE_ID }}/Files/dbt_target/manifest.json" \
+            state/manifest.json --trusted-microsoft-suffixes=$host
+
+      - name: Build the changed models and everything downstream
+        id: build
+        run: >
+          uv run --locked dbt build --target ci --empty --exclude tag:needs_rows
+          --select state:modified+ --defer --favor-state --state state
+
+      # _ is a wildcard in LIKE, so the prefix escapes it.
+      - name: Drop the schemas of this pull request
+        if: always() && steps.build.outcome != 'skipped'
+        run: >
+          uv run --locked dbt run-operation fabric__drop_schemas_by_prefixes --target ci
+          --args "{prefixes: ['ci[_]pr[_]${{ github.event.pull_request.number }}[_]']}"
