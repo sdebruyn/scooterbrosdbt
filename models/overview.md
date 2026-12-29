@@ -4,7 +4,7 @@
 This dbt project builds the data warehouse of Scooter Bros, a fictional company that delivers customer vehicles by scooter rider.
 It answers one question first: which orders make money, and which cost group decides that?
 
-Start at `fct_order`: one row per order with the revenue, every cost group, the contribution margin, and whether the order was profitable.
+Start at `fct_order`: one row per order with the revenue, every cost group, and the contribution margin.
 
 ## Layers
 
