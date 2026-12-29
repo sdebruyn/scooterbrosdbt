@@ -5,15 +5,21 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
-  bouncer:
-    name: dbt-bouncer
+  # Checks the conventions, and builds the models that the pull request changes and everything downstream of them,
+  # without rows in ci_pr_<number>_<layer> schemas of dwh. Unchanged parents are read from the schemas of the last run
+  # in Fabric. Tests with the tag needs_rows can't pass on empty tables, so they only run in Fabric.
+  ci:
+    name: CI
     runs-on: ubuntu-latest
+    env:
+      DBT_CI_SCHEMA: ci_pr_${{ github.event.pull_request.number }}
     steps:
       - uses: actions/checkout@v7
 
@@ -25,29 +31,11 @@ jobs:
 
       - run: uv run --locked dbt-bouncer run
 
-  # Builds the models that the pull request changes, and everything downstream of them, without rows in
-  # ci_pr_<number>_<layer> schemas of dwh. Unchanged parents are read from the schemas of the last run in Fabric.
-  # Tests with the tag needs_rows can't pass on empty tables, so they only run in Fabric.
-  build:
-    name: dbt build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      id-token: write
-    env:
-      DBT_CI_SCHEMA: ci_pr_${{ github.event.pull_request.number }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: astral-sh/setup-uv@v10.4.2
-
       - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           allow-no-subscriptions: true
-
-      - run: uv run --locked dbt deps
 
       - name: Download the manifest of the last run in Fabric
         env:
